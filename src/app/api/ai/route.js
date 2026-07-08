@@ -115,7 +115,7 @@ async function callClaude(key, system, content) {
 }
 
 // ---- Google Gemini (free tier) — vision + text ----
-const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 async function geminiKey() {
   if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
