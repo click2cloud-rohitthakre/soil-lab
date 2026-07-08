@@ -6,6 +6,27 @@ import { computeSoilScore, rateParameter } from "@/lib/soil";
 // Web Speech API language codes for each app language.
 export const SPEECH_LANG = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
 
+// Speak arbitrary text in the given app language (browser TTS, free/offline).
+export function speakText(text, lang = "en") {
+  if (typeof window === "undefined" || !window.speechSynthesis || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = SPEECH_LANG[lang] || "en-IN";
+    const voices = window.speechSynthesis.getVoices() || [];
+    const base = u.lang.split("-")[0];
+    const v = voices.find((x) => x.lang?.toLowerCase() === u.lang.toLowerCase())
+      || voices.find((x) => x.lang?.toLowerCase().startsWith(base));
+    if (v) u.voice = v;
+    u.rate = 0.97;
+    window.speechSynthesis.speak(u);
+  } catch { /* ignore */ }
+}
+
+export function stopSpeaking() {
+  try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+}
+
 const SCORE_LABEL = {
   Excellent: { hi: "उत्तम", mr: "उत्कृष्ट" },
   Good: { hi: "अच्छा", mr: "चांगला" },
