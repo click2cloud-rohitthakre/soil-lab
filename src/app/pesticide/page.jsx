@@ -193,7 +193,7 @@ export default function PesticideScanPage() {
         body: JSON.stringify({ mode: "pesticide", image, lang }),
       });
       const d = await r.json();
-      if (r.ok && d.source === "claude" && !d.fallback) {
+      if (r.ok && (d.source === "claude" || d.source === "gemini") && !d.fallback) {
         setAiText(d.answer);
       } else {
         // 2) Offline: OCR the label and match our product database.

@@ -8,8 +8,10 @@ export async function GET() {
   // Never expose secret keys; only report whether each is configured.
   out.ai_configured = !!out.ai_api_key;
   out.plantid_configured = !!out.plantid_api_key;
+  out.gemini_configured = !!out.gemini_api_key;
   delete out.ai_api_key;
   delete out.plantid_api_key;
+  delete out.gemini_api_key;
   return NextResponse.json(out);
 }
 

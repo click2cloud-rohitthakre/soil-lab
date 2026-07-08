@@ -20,6 +20,9 @@ export default function SettingsPage() {
   const [plantConfigured, setPlantConfigured] = useState(false);
   const [plantKeyInput, setPlantKeyInput] = useState("");
   const [plantSaved, setPlantSaved] = useState("");
+  const [geminiConfigured, setGeminiConfigured] = useState(false);
+  const [geminiKeyInput, setGeminiKeyInput] = useState("");
+  const [geminiSaved, setGeminiSaved] = useState("");
 
   // Remember the unlock for this browser session so it isn't asked repeatedly.
   useEffect(() => {
@@ -41,6 +44,7 @@ export default function SettingsPage() {
     }));
     setAiConfigured(!!d.ai_configured);
     setPlantConfigured(!!d.plantid_configured);
+    setGeminiConfigured(!!d.gemini_configured);
     setOrigin(window.location.origin);
   }, [unlocked]);
 
@@ -54,6 +58,18 @@ export default function SettingsPage() {
     setPlantConfigured(!!plantKeyInput.trim());
     setPlantKeyInput("");
     setPlantSaved(plantKeyInput.trim() ? "Plant.id key saved ✓ — Leaf Scan now uses disease detection." : "Plant.id key removed.");
+  }
+
+  async function saveGeminiKey() {
+    setGeminiSaved("");
+    await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gemini_api_key: geminiKeyInput.trim() }),
+    });
+    setGeminiConfigured(!!geminiKeyInput.trim());
+    setGeminiKeyInput("");
+    setGeminiSaved(geminiKeyInput.trim() ? "Gemini key saved ✓ — photo scans now read any label/leaf/soil." : "Gemini key removed.");
   }
 
   async function saveAiKey() {
@@ -181,8 +197,45 @@ export default function SettingsPage() {
 
       {/* AI configuration */}
       <Card className="p-5">
+        {/* Gemini — free vision (recommended) */}
+        <div className="mb-5 rounded-xl border-2 border-leaf-200 bg-leaf-50/50 p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <h2 className="font-semibold text-gray-800">🟢 Photo AI — Google Gemini (FREE)</h2>
+            {geminiConfigured ? (
+              <span className="text-xs font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Configured ✓</span>
+            ) : (
+              <span className="text-xs font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Not set</span>
+            )}
+          </div>
+          <p className="text-gray-600 text-sm mb-3">
+            Ye <b>free</b> hai aur isse Pesticide Scan, Soil Scan, Crop Disease Scan aur AgriBot — sab <b>koi bhi photo</b>
+            padh ke poori jaankari denge (Google Lens jaisa). Steps:
+          </p>
+          <ol className="text-sm text-gray-600 list-decimal pl-5 space-y-1 mb-3">
+            <li><b>aistudio.google.com/app/apikey</b> kholo (Google account se login).</li>
+            <li>“<b>Create API key</b>” dabao → key copy karo.</li>
+            <li>Yahan neeche paste karke Save karo.</li>
+          </ol>
+          <Field label="Google Gemini API key">
+            <Input
+              type="password"
+              value={geminiKeyInput}
+              onChange={(e) => setGeminiKeyInput(e.target.value)}
+              placeholder={geminiConfigured ? "•••••••••• (already set — type to replace)" : "AIza..."}
+            />
+          </Field>
+          <div className="flex items-center gap-3 mt-3">
+            <Button type="button" onClick={saveGeminiKey}>Save Gemini key</Button>
+            {geminiConfigured && (
+              <Button type="button" variant="secondary" onClick={() => { setGeminiKeyInput(""); saveGeminiKey(); }}>Remove</Button>
+            )}
+            {geminiSaved && <span className="text-green-600 text-sm">{geminiSaved}</span>}
+          </div>
+          <p className="text-xs text-gray-400 mt-2">Free tier ek lab ke liye kaafi hai. Key sirf server par store hoti hai.</p>
+        </div>
+
         <div className="flex items-center gap-2 mb-2">
-          <h2 className="font-semibold text-gray-800">🤖 AI features (Claude)</h2>
+          <h2 className="font-semibold text-gray-800">🤖 AI features (Claude — optional, paid)</h2>
           {aiConfigured ? (
             <span className="text-xs font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Configured ✓</span>
           ) : (

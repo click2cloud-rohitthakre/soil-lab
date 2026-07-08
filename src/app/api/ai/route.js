@@ -114,21 +114,59 @@ async function callClaude(key, system, content) {
   return response.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
 }
 
+// ---- Google Gemini (free tier) — vision + text ----
+const GEMINI_MODEL = "gemini-2.0-flash";
+
+async function geminiKey() {
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  const row = await dbGet("SELECT value FROM settings WHERE key = 'gemini_api_key'");
+  return row?.value || "";
+}
+
+// parts: array of { text } and/or { image: { mime_type, data } }
+async function callGemini(key, system, parts) {
+  const gParts = parts.map((p) =>
+    p.image ? { inline_data: { mime_type: p.image.mime_type, data: p.image.data } } : { text: p.text }
+  );
+  const body = {
+    contents: [{ role: "user", parts: gParts }],
+    generationConfig: { maxOutputTokens: 1400, temperature: 0.4 },
+  };
+  if (system) body.system_instruction = { parts: [{ text: system }] };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok) {
+    const t = await resp.text().catch(() => "");
+    throw new Error(`Gemini ${resp.status} ${t.slice(0, 140)}`);
+  }
+  const data = await resp.json();
+  return (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+}
+
 export async function POST(request) {
   let b;
   try { b = await request.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
   const langName = LANG[b.lang] || "English";
   const key = await aiKey();
+  const gkey = await geminiKey();
 
   try {
     // ---- AgriBot: customer support / navigation assistant ----
     if (b.mode === "bot") {
       const msg = String(b.message || "").trim();
       if (!msg) return NextResponse.json({ error: "Empty message" }, { status: 400 });
+      const system = `You are "AgriBot", the friendly customer assistant for AgriPilot.ai — an AI-based soil testing lab web app (supported by Click2Cloud & Microsoft Research). Help customers understand and use the app. Features you can explain or point them to: soil testing & colourful soil-health reports with fertilizer plans; Soil Scan (soil photo → colour/type); Crop Disease Scan (leaf photo → disease); Pesticide Scan (bottle label → product info); AI Soil Advisor (Hindi/Marathi voice); crop & fertilizer recommendations; India soil-groups map; billing/invoices; WhatsApp/QR report sharing; AI Season Companion crop calendar. You may also answer general Indian agriculture questions (soil, crops, fertilizers, pests). Reply ONLY in ${langName}, short and friendly (2–4 sentences). Never invent prices or facts. If you cannot answer, or the user asks for a person / pricing / to place an order, tell them to contact the AgriPilot.ai team — phone +91 7263975000, email contact@agripilot.ai.`;
       if (key) {
-        const system = `You are "AgriBot", the friendly customer assistant for AgriPilot.ai — an AI-based soil testing lab web app (supported by Click2Cloud & Microsoft Research). Help customers understand and use the app. Features you can explain or point them to: soil testing & colourful soil-health reports with fertilizer plans; Soil Scan (soil photo → colour/type); Crop Disease Scan (leaf photo → disease); AI Soil Advisor (Hindi/Marathi voice); crop & fertilizer recommendations; India soil-groups map; billing/invoices; WhatsApp/QR report sharing; AI Season Companion crop calendar. Reply ONLY in ${langName}, short and friendly (2–4 sentences). Never invent prices or facts. If you cannot answer, or the user asks for a person / pricing / to place an order, tell them to contact the AgriPilot.ai team — phone +91 7263975000, email contact@agripilot.ai.`;
         const answer = await callClaude(key, system, [{ type: "text", text: msg }]);
         return NextResponse.json({ answer, source: "claude" });
+      }
+      if (gkey) {
+        const answer = await callGemini(gkey, system, [{ text: msg }]);
+        return NextResponse.json({ answer, source: "gemini" });
       }
       const r = botReply(msg, b.lang || "en");
       return NextResponse.json({ answer: r.answer, escalate: r.escalate, fallback: true });
@@ -157,15 +195,20 @@ export async function POST(request) {
         }
       }
 
-      // 2) Else Claude vision (general).
-      if (!answer && key) {
+      // 2) Else Claude / Gemini vision (general).
+      if (!answer && (key || gkey)) {
         const system = `You are an expert plant pathologist and agronomist for Indian farmers. Look at the crop/leaf photo and identify likely nutrient deficiencies or diseases. Reply ONLY in ${langName}, in short clear points a farmer understands. Structure: (1) What you see, (2) Most likely problem(s), (3) Practical treatment/solution, (4) prevention tips. Be honest about uncertainty; do not guarantee a diagnosis from a single photo. Do NOT add any external contact line — a contact will be appended separately.`;
         const text = `Crop (if known): ${b.crop || "unknown"}. Please analyse this leaf/plant photo and tell me the problem and solution.`;
-        answer = await callClaude(key, system, [
-          { type: "image", source: { type: "base64", media_type, data } },
-          { type: "text", text },
-        ]);
-        source = "claude";
+        if (key) {
+          answer = await callClaude(key, system, [
+            { type: "image", source: { type: "base64", media_type, data } },
+            { type: "text", text },
+          ]);
+          source = "claude";
+        } else {
+          answer = await callGemini(gkey, system, [{ text }, { image: { mime_type: media_type, data } }]);
+          source = "gemini";
+        }
       }
 
       // 3) Else offline guide.
@@ -194,15 +237,20 @@ export async function POST(request) {
       let source = "";
       let fallback = false;
 
-      // Claude vision (if configured) — detailed visual soil assessment.
-      if (key) {
+      // Claude / Gemini vision (if configured) — detailed visual soil assessment.
+      if (key || gkey) {
         const system = `You are an expert soil scientist advising Indian farmers. Look at the SOIL photo and give a practical visual assessment. Reply ONLY in ${langName}, in short clear points a farmer understands. Cover: (1) Soil colour, (2) Apparent texture (sandy / loamy / clayey — your best visual estimate), (3) Likely soil type (e.g. black/regur, red, alluvial, laterite, sandy), (4) Stones/gravel or crusting visible, (5) Organic matter look (dark = more), (6) 2–3 practical suggestions. Be honest that a photo gives only a visual estimate, and recommend a lab soil test for exact pH and N-P-K. Do NOT add any external contact line — it is appended separately.`;
         const text = `Please assess this soil from the photo.${b.soilColor ? ` (Camera detected average colour RGB ${b.soilColor.r},${b.soilColor.g},${b.soilColor.b}.)` : ""}`;
-        answer = await callClaude(key, system, [
-          { type: "image", source: { type: "base64", media_type, data } },
-          { type: "text", text },
-        ]);
-        source = "claude";
+        if (key) {
+          answer = await callClaude(key, system, [
+            { type: "image", source: { type: "base64", media_type, data } },
+            { type: "text", text },
+          ]);
+          source = "claude";
+        } else {
+          answer = await callGemini(gkey, system, [{ text }, { image: { mime_type: media_type, data } }]);
+          source = "gemini";
+        }
       }
 
       // Offline: classify from the dominant colour the client detected.
@@ -227,14 +275,19 @@ export async function POST(request) {
       let source = "";
       let fallback = false;
 
-      if (key) {
-        const system = `You are an agricultural input (pesticide/fertilizer) expert helping Indian farmers. The photo shows a product label/bottle. Read the label carefully. Reply ONLY in ${langName}, in short clear points a farmer understands. Provide, when visible/known: (1) Product name & type (insecticide / fungicide / herbicide / PGR / fertilizer), (2) Active ingredient & %, (3) Which pests/diseases/weeds it controls and on which crops, (4) Dose — per acre and per litre/pump of water — ONLY if clearly on the label or a well-established standard; otherwise say "follow the dose printed on the label", (5) How & when to apply (spray timing, spacing, do not spray against wind), (6) Pre-harvest interval / waiting period before harvest, (7) Safety: wear gloves & mask, don't eat/drink/smoke while spraying, keep away from children & animals, wash after use. VERY IMPORTANT: the printed LABEL is the final legal authority — always tell the farmer to follow it; never invent doses or facts; if the label is unclear, say so and suggest consulting the AgriPilot.ai team or local agriculture officer. Do NOT add any external contact line — it is appended separately.`;
-        const text = "Please read this agri-product label and explain it for a farmer.";
-        answer = await callClaude(key, system, [
-          { type: "image", source: { type: "base64", media_type, data } },
-          { type: "text", text },
-        ]);
-        source = "claude";
+      if (key || gkey) {
+        const system = `You are an agricultural input (pesticide/fertilizer) expert helping Indian farmers. The photo shows a product label/bottle. Read the label carefully. Reply ONLY in ${langName}, using clear headings a farmer understands. Provide, when visible/known: Product name & Type (insecticide / fungicide / herbicide / PGR / fertilizer); Active Ingredient & %; Mode of Action (and IRAC/FRAC/HRAC group if known); Effective against (pests/diseases/weeds); Recommended crops; Benefits; Dose & Application (per acre AND per litre of water, spray water volume, spray timing) — ONLY if clearly on the label or a well-established standard, otherwise say "follow the dose printed on the label"; Pre-harvest interval / waiting period; Precautions (gloves & mask, don't eat/drink/smoke, don't spray against wind, keep away from children & animals); Storage. VERY IMPORTANT: the printed LABEL is the final legal authority — always tell the farmer to follow it; never invent doses or facts; if the label is unclear, say so and suggest consulting the AgriPilot.ai team. Do NOT add any external contact line — it is appended separately.`;
+        const text = "Please read this agri-product label and explain it in full for a farmer.";
+        if (key) {
+          answer = await callClaude(key, system, [
+            { type: "image", source: { type: "base64", media_type, data } },
+            { type: "text", text },
+          ]);
+          source = "claude";
+        } else {
+          answer = await callGemini(gkey, system, [{ text }, { image: { mime_type: media_type, data } }]);
+          source = "gemini";
+        }
       }
 
       if (!answer) {
@@ -253,7 +306,7 @@ export async function POST(request) {
     const { sample, result } = loaded;
     const summary = soilSummary(sample, result);
 
-    if (!key) {
+    if (!key && !gkey) {
       return NextResponse.json({ answer: soilFallback(b.mode, result), fallback: true });
     }
 
@@ -265,8 +318,10 @@ export async function POST(request) {
       system = `You are AgriPilot.ai's soil advisor for Indian farmers. Explain the soil report simply and give practical, safe fertiliser and management advice. Reply ONLY in ${langName}, in short clear sentences. Base your answer only on the given data; if something isn't in the data, say so. Never invent numbers.`;
       userText = `Soil test report:\n${summary}\n\nFarmer's question: ${b.question || "Explain my soil report and tell me what to do."}`;
     }
-    const answer = await callClaude(key, system, [{ type: "text", text: userText }]);
-    return NextResponse.json({ answer });
+    const answer = key
+      ? await callClaude(key, system, [{ type: "text", text: userText }])
+      : await callGemini(gkey, system, [{ text: userText }]);
+    return NextResponse.json({ answer, source: key ? "claude" : "gemini" });
   } catch (e) {
     return NextResponse.json({ error: `AI request failed: ${e?.message || "unknown error"}` }, { status: 502 });
   }
