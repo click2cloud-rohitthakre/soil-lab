@@ -111,6 +111,13 @@ export const BOT_INTENTS = [
     mr: "Soil Scan (तपकिरी कॅमेरा) उघडा व मोकळ्या मातीचा फोटो घ्या — AI रंग, पोत व संभाव्य प्रकार (काळी/लाल/गाळाची इ.) सांगेल. लक्षात ठेवा हा दृश्य अंदाज आहे; नेमक्या pH व N-P-K साठी प्रयोगशाळा.",
   },
   {
+    id: "pesticide",
+    kw: ["pesticide", "dawai", "dawa", "spray", "chidkav", "insecticide", "fungicide", "herbicide", "bottle", "product", "davai", "दवाई", "दवा", "कीटकनाशक", "स्प्रे", "छिड़काव"],
+    en: "Open Pesticide Scan and photograph the bottle label — AI reads it and explains the product type, active ingredient, target pests/crops, dose (per acre & per pump), how/when to spray, waiting period, and safety. Always follow the printed label; wear gloves & mask and never spray against the wind.",
+    hi: "Pesticide Scan खोलें और बोतल के लेबल की फोटो लें — AI उसे पढ़कर product type, active ingredient, target कीट/फसल, dose (प्रति एकड़ व प्रति पंप), कैसे/कब छिड़कें, प्रतीक्षा अवधि और safety बताएगा. हमेशा लेबल मानें; दस्ताने-मास्क पहनें, हवा के विरुद्ध न छिड़कें.",
+    mr: "Pesticide Scan उघडा व बाटलीच्या लेबलचा फोटो घ्या — AI ते वाचून product type, active ingredient, लक्ष्य कीड/पीक, dose (प्रति एकर व प्रति पंप), कसे/केव्हा फवारावे, प्रतीक्षा काळ व safety सांगेल. नेहमी लेबल पाळा; हातमोजे-मास्क घाला, वाऱ्याविरुद्ध फवारू नका.",
+  },
+  {
     id: "crop",
     kw: ["which crop", "crop recommend", "kaunsi fasal", "best crop", "fasal", "pik", "फसल", "कौनसी फसल", "पीक"],
     en: "Open a tested sample and tap 'Suggest best crops' in the AI Soil Advisor — it recommends crops that suit your soil's pH and nutrients. The Season Companion then gives a month-by-month plan, and the Crops page has a full fertilizer reference.",

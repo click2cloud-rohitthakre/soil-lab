@@ -11,6 +11,7 @@ const navItems = [
   { href: "/map", label: "Map" },
   { href: "/leaf", label: "Crop Disease Scan" },
   { href: "/soil-scan", label: "Soil Scan" },
+  { href: "/pesticide", label: "Pesticide Scan" },
   { href: "/crops", label: "Crops" },
   { href: "/billing", label: "Billing" },
   { href: "/guide", label: "Soil Guide" },

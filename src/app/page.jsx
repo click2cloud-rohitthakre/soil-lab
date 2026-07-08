@@ -210,8 +210,19 @@ export default function Dashboard() {
         )}
       </Card>
 
-      {/* Floating scan buttons (camera) — soil + crop disease */}
+      {/* Floating scan buttons (camera) — soil + crop disease + pesticide */}
       <div className="no-print fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
+        <Link
+          href="/pesticide"
+          title="Pesticide Scan"
+          className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white rounded-full shadow-xl pl-4 pr-5 py-3 font-semibold transition-transform hover:scale-105"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M9 2h6v3l1.5 1.5A3 3 0 0 1 17 8.6V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8.6a3 3 0 0 1 .5-2.1L9 5V2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M7.5 12h9" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+          <span className="hidden sm:inline">Pesticide Scan</span>
+        </Link>
         <Link
           href="/soil-scan"
           title="Soil Scan"

@@ -215,6 +215,37 @@ export async function POST(request) {
       return NextResponse.json({ answer: `${answer}\n\n${CONTACT}`, source, fallback });
     }
 
+    // ---- Pesticide / agri-input label scan (vision) ----
+    if (b.mode === "pesticide") {
+      if (!b.image) return NextResponse.json({ error: "No image provided" }, { status: 400 });
+      const m = String(b.image).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!m) return NextResponse.json({ error: "Invalid image format" }, { status: 400 });
+      const media_type = m[1];
+      const data = m[2];
+
+      let answer = "";
+      let source = "";
+      let fallback = false;
+
+      if (key) {
+        const system = `You are an agricultural input (pesticide/fertilizer) expert helping Indian farmers. The photo shows a product label/bottle. Read the label carefully. Reply ONLY in ${langName}, in short clear points a farmer understands. Provide, when visible/known: (1) Product name & type (insecticide / fungicide / herbicide / PGR / fertilizer), (2) Active ingredient & %, (3) Which pests/diseases/weeds it controls and on which crops, (4) Dose — per acre and per litre/pump of water — ONLY if clearly on the label or a well-established standard; otherwise say "follow the dose printed on the label", (5) How & when to apply (spray timing, spacing, do not spray against wind), (6) Pre-harvest interval / waiting period before harvest, (7) Safety: wear gloves & mask, don't eat/drink/smoke while spraying, keep away from children & animals, wash after use. VERY IMPORTANT: the printed LABEL is the final legal authority — always tell the farmer to follow it; never invent doses or facts; if the label is unclear, say so and suggest consulting the AgriPilot.ai team or local agriculture officer. Do NOT add any external contact line — it is appended separately.`;
+        const text = "Please read this agri-product label and explain it for a farmer.";
+        answer = await callClaude(key, system, [
+          { type: "image", source: { type: "base64", media_type, data } },
+          { type: "text", text },
+        ]);
+        source = "claude";
+      }
+
+      if (!answer) {
+        answer = pesticideFallback(b.lang || "en");
+        fallback = true;
+        source = "offline";
+      }
+
+      return NextResponse.json({ answer: `${answer}\n\n${CONTACT}`, source, fallback });
+    }
+
     // ---- Soil-based modes need a sample ----
     const loaded = await loadSample(b.sampleId);
     if (!loaded) return NextResponse.json({ error: "Sample not found" }, { status: 404 });
@@ -341,4 +372,14 @@ function soilFromColour(rgb, lang) {
 
 function leafFallback(langName) {
   return `Leaf photo analysis needs an AI key (add it in Settings → AI).\n\nGeneral guide:\n• Yellow older/lower leaves → Nitrogen deficiency\n• Yellow between veins (veins stay green) → Iron/Magnesium deficiency\n• Brown/scorched leaf edges → Potassium deficiency\n• Spots, powder, or wilting → possible fungal/bacterial disease\n\n(Answer language: ${langName} — enabled once an AI key is added.)`;
+}
+
+const PESTICIDE_FALLBACK = {
+  en: `🧴 To read the actual bottle label, add an AI key in Settings → AI. Meanwhile, general safe-use rules for ANY pesticide:\n• Always follow the DOSE and instructions printed on the label — it is the final authority.\n• Wear gloves, mask and full sleeves; don't eat, drink or smoke while spraying.\n• Spray in the cool morning/evening, never against the wind.\n• Keep away from children, animals and drinking water.\n• Respect the waiting period (PHI) before harvest.\n• Never mix products unless the label allows it.`,
+  hi: `🧴 असली बोतल का लेबल पढ़ने के लिए Settings → AI में AI key डालें. तब तक, किसी भी पेस्टिसाइड के लिए सुरक्षित उपयोग नियम:\n• हमेशा लेबल पर छपी DOSE व निर्देश मानें — वही अंतिम प्रमाण है.\n• दस्ताने, मास्क व पूरी बाँह पहनें; छिड़काव के समय कुछ खाएँ/पिएँ/धूम्रपान न करें.\n• सुबह/शाम ठंडे समय छिड़काव करें, हवा के विरुद्ध कभी नहीं.\n• बच्चों, जानवरों व पीने के पानी से दूर रखें.\n• कटाई से पहले प्रतीक्षा अवधि (PHI) का पालन करें.\n• लेबल की अनुमति के बिना उत्पाद न मिलाएँ.`,
+  mr: `🧴 प्रत्यक्ष बाटलीचे लेबल वाचण्यासाठी Settings → AI मध्ये AI key टाका. तोपर्यंत, कोणत्याही कीटकनाशकासाठी सुरक्षित वापर नियम:\n• नेहमी लेबलवरील DOSE व सूचना पाळा — तेच अंतिम प्रमाण.\n• हातमोजे, मास्क व पूर्ण बाही घाला; फवारणीवेळी खाणे/पिणे/धूम्रपान नको.\n• सकाळी/संध्याकाळी थंड वेळी फवारा, वाऱ्याविरुद्ध कधीही नाही.\n• मुले, जनावरे व पिण्याच्या पाण्यापासून दूर ठेवा.\n• काढणीपूर्वी प्रतीक्षा काळ (PHI) पाळा.\n• लेबलच्या परवानगीशिवाय उत्पादने मिसळू नका.`,
+};
+
+function pesticideFallback(lang) {
+  return PESTICIDE_FALLBACK[lang] || PESTICIDE_FALLBACK.en;
 }
