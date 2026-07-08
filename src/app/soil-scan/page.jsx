@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
+import RichText, { stripMarkdown } from "@/components/RichText";
 
 const LANGS = [
   { code: "en", label: "English" },
@@ -152,11 +153,12 @@ export default function SoilScanPage() {
         </button>
 
         {answer && (
-          <div className="rounded-lg bg-gray-50 border border-gray-100 p-4 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-            <div className="flex justify-end mb-2">
-              <SpeakButton text={answer} lang={lang} label="Suno" />
+          <div className="rounded-xl bg-white border border-amber-100 p-3 shadow-sm">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-bold text-amber-800">🟤 Soil analysis</span>
+              <SpeakButton text={stripMarkdown(answer)} lang={lang} label="Suno" />
             </div>
-            {answer}
+            <RichText text={answer} />
             {offline && (
               <p className="text-xs text-amber-600 mt-2">
                 ℹ Offline colour estimate. Add an AI key in Settings → AI for a detailed photo analysis.

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SPEECH_LANG, speakText, stopSpeaking } from "@/lib/voice";
+import RichText from "@/components/RichText";
 
 const LANGS = [
   { code: "en", label: "EN" },
@@ -152,7 +153,7 @@ export default function AgriBot() {
                   <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                     m.role === "user" ? "bg-leaf-600 text-white rounded-br-sm" : "bg-white border border-gray-200 text-gray-800 rounded-bl-sm"
                   }`}>
-                    <span className="whitespace-pre-wrap">{m.text}</span>
+                    {m.role === "bot" ? <RichText text={m.text} /> : <span className="whitespace-pre-wrap">{m.text}</span>}
                     {m.role === "bot" && (
                       <button onClick={() => speakText(m.text, lang)} title="Listen"
                         className="ml-2 text-gray-400 hover:text-leaf-700 align-middle">🔊</button>

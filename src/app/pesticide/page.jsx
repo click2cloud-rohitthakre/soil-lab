@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
+import RichText, { stripMarkdown } from "@/components/RichText";
 import { matchProduct, searchProducts, productToText, productDetails, PEST_FIELDS } from "@/lib/pesticides";
 
 const LANGS = [
@@ -275,9 +276,12 @@ export default function PesticideScanPage() {
         {product && <ProductCard p={product} lang={lang} />}
 
         {!product && aiText && (
-          <div className="rounded-lg bg-gray-50 border border-gray-100 p-4 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-            <div className="flex justify-end mb-2"><SpeakButton text={aiText} lang={lang} label="Suno" /></div>
-            {aiText}
+          <div className="rounded-xl bg-white border border-teal-100 p-3 shadow-sm">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-bold text-teal-800">🧴 Product details</span>
+              <SpeakButton text={stripMarkdown(aiText)} lang={lang} label="Suno" />
+            </div>
+            <RichText text={aiText} />
           </div>
         )}
 
