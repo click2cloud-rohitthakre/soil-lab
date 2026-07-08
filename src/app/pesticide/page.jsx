@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
-import { matchProduct, searchProducts, productToText, PEST_FIELDS } from "@/lib/pesticides";
+import { matchProduct, searchProducts, productToText, productDetails, PEST_FIELDS } from "@/lib/pesticides";
 
 const LANGS = [
   { code: "en", label: "English" },
@@ -36,13 +36,20 @@ function downscale(file, max = 1280) {
   });
 }
 
-// Structured product card.
+// Rich, Google-Lens-style structured product card.
 function ProductCard({ p, lang }) {
   const L = PEST_FIELDS[lang] || PEST_FIELDS.en;
+  const d = productDetails(p);
   const Row = ({ label, children }) => (
     <div className="py-2 border-b border-gray-100 last:border-0">
       <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</div>
       <div className="text-sm text-gray-800 mt-0.5">{children}</div>
+    </div>
+  );
+  const Dose = ({ label, value }) => (
+    <div className="rounded-lg bg-blue-50 border border-blue-100 p-2.5">
+      <div className="text-[11px] font-semibold text-blue-500 uppercase">{label}</div>
+      <div className="text-sm font-bold text-blue-800 mt-0.5">{value}</div>
     </div>
   );
   return (
@@ -56,6 +63,7 @@ function ProductCard({ p, lang }) {
       </div>
       <div className="p-4">
         <Row label={L.type}>{p.type}</Row>
+        <Row label={L.contains}>{p.contains}</Row>
         <Row label={L.mode}>{p.mode}</Row>
         <Row label={L.pests}>
           <div className="flex flex-wrap gap-1.5 mt-1">
@@ -73,20 +81,34 @@ function ProductCard({ p, lang }) {
             ))}
           </div>
         </Row>
-        <div className="grid grid-cols-2 gap-3 my-3">
-          <div className="rounded-lg bg-blue-50 border border-blue-100 p-2.5">
-            <div className="text-[11px] font-semibold text-blue-500 uppercase">{L.dose_acre}</div>
-            <div className="text-sm font-bold text-blue-800 mt-0.5">{p.dose_acre}</div>
-          </div>
-          <div className="rounded-lg bg-blue-50 border border-blue-100 p-2.5">
-            <div className="text-[11px] font-semibold text-blue-500 uppercase">{L.dose_pump}</div>
-            <div className="text-sm font-bold text-blue-800 mt-0.5">{p.dose_pump}</div>
+        <Row label={L.benefits}>
+          <ul className="mt-1 space-y-1">
+            {d.benefits.map((b, i) => <li key={i} className="flex gap-1.5"><span className="text-leaf-500">✓</span>{b}</li>)}
+          </ul>
+        </Row>
+
+        <div className="py-2 border-b border-gray-100">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">{L.dose}</div>
+          <div className="grid grid-cols-2 gap-2">
+            <Dose label={L.foliar} value={p.dose_foliar} />
+            <Dose label={L.acre} value={p.dose_acre} />
+            <Dose label={L.water} value={p.water} />
+            <Dose label={L.timing} value={p.timing} />
           </div>
         </div>
+
         <Row label={L.phi}>⏳ {p.phi}</Row>
+        <Row label={L.prec}>
+          <ul className="mt-1 space-y-1">
+            {d.precautions.map((c, i) => <li key={i} className="flex gap-1.5"><span className="text-amber-500">•</span>{c}</li>)}
+          </ul>
+        </Row>
+        <Row label={L.storage}>📦 {d.storage}</Row>
         <Row label={L.tech}>{p.tech}</Row>
+
         <div className="mt-2 rounded-lg bg-red-50 border border-red-100 p-2.5 text-xs text-red-700">
-          ⚠ <b>{L.safety}:</b> {p.safety} The printed label is the final authority — always follow it.
+          ⚠ The printed label is the final authority — always follow its dose & instructions. Doubt ho to
+          AgriPilot.ai — contact@agripilot.ai · +91 7263975000.
         </div>
       </div>
     </div>
@@ -112,13 +134,46 @@ export default function PesticideScanPage() {
     try { setImage(await downscale(file)); } catch { setImage(""); }
   }
 
+  // Boost the image for OCR: upscale + grayscale + contrast.
+  function preprocForOcr(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(2, 1600 / Math.max(img.width, img.height)) || 1;
+        const w = Math.round(img.width * Math.max(1, scale));
+        const h = Math.round(img.height * Math.max(1, scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          const im = ctx.getImageData(0, 0, w, h);
+          const dt = im.data;
+          for (let i = 0; i < dt.length; i += 4) {
+            let g = 0.299 * dt[i] + 0.587 * dt[i + 1] + 0.114 * dt[i + 2];
+            g = (g - 128) * 1.5 + 128; // contrast
+            g = g < 0 ? 0 : g > 255 ? 255 : g;
+            dt[i] = dt[i + 1] = dt[i + 2] = g;
+          }
+          ctx.putImageData(im, 0, 0);
+        } catch { /* ignore */ }
+        resolve(c.toDataURL("image/png"));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
   async function ocrDetect(dataUrl) {
     setStatus("Reading label from photo…");
     try {
+      const prepped = await preprocForOcr(dataUrl);
       const T = await import("tesseract.js");
       const recognize = T.recognize || T.default?.recognize;
-      const { data } = await recognize(dataUrl, "eng");
-      const p = matchProduct(data?.text || "");
+      // Try the processed image first, then the original if no match.
+      let { data } = await recognize(prepped, "eng");
+      let p = matchProduct(data?.text || "");
+      if (!p) { ({ data } = await recognize(dataUrl, "eng")); p = matchProduct(data?.text || ""); }
       return p;
     } catch {
       return null;
