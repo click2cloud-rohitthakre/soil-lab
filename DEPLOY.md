@@ -45,8 +45,9 @@ OTP/login aap khud karenge — main aapke accounts me login nahi karta.
    |---|---|
    | `TURSO_DATABASE_URL` | Turso wala URL (`libsql://...`) |
    | `TURSO_AUTH_TOKEN` | Turso wala token |
+   | `GEMINI_API_KEY` | *(optional)* free Google Gemini key — photo scans (Pesticide/Soil/Disease) + AgriBot. Ya baad me Settings → AI me daal do. |
    | `PLANTID_API_KEY` | *(optional)* aapki Plant.id key — Crop Disease Scan ke liye |
-   | `ANTHROPIC_API_KEY` | *(optional)* Claude key — AI Soil Advisor/Soil Scan ke liye |
+   | `ANTHROPIC_API_KEY` | *(optional)* Claude key — best Hindi/Marathi AI |
 
 4. **Deploy** dabao. 1–2 min me build ho jayega.
 5. Ban gaya! Aapko link milega jaisa **`https://agripilot-soillab.vercel.app`** — yehi permanent link hai. 🎉
