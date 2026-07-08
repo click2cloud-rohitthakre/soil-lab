@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
 import { matchProduct, searchProducts, productToText, productDetails, PEST_FIELDS } from "@/lib/pesticides";
@@ -125,8 +125,36 @@ export default function PesticideScanPage() {
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [query, setQuery] = useState("");
+  const answerEn = useRef("");            // original English answer
+  const transCache = useRef({});          // { hi, mr } cached translations
+  const [translating, setTranslating] = useState(false);
 
   const results = searchProducts(query);
+
+  // Show the answer in the chosen language, translating the English original on demand.
+  async function showInLang(target, english) {
+    const src = english ?? answerEn.current;
+    if (!src) return;
+    if (target === "en") { setAiText(src); return; }
+    if (transCache.current[target]) { setAiText(transCache.current[target]); return; }
+    setTranslating(true);
+    try {
+      const r = await fetch("/api/ai", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "translate", text: src, lang: target }),
+      });
+      const d = await r.json();
+      const t = r.ok ? d.answer : src;
+      transCache.current[target] = t;
+      setAiText(t);
+    } catch { setAiText(src); }
+    setTranslating(false);
+  }
+
+  function switchLang(code) {
+    setLang(code);
+    if (answerEn.current && !product) showInLang(code);
+  }
 
   async function onFile(e) {
     const file = e.target.files?.[0];
@@ -186,16 +214,19 @@ export default function PesticideScanPage() {
   async function analyze() {
     if (!image) return;
     setLoading(true); setAiText(""); setProduct(null); setNotFound(false);
+    answerEn.current = ""; transCache.current = {};
     try {
-      // 1) Try the AI (Claude) label reader if a key is configured.
+      // 1) AI reads the label — always generate in English (full & reliable),
+      //    then translate on demand when a language is chosen.
       setStatus("Analysing…");
       const r = await fetch("/api/ai", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "pesticide", image, lang }),
+        body: JSON.stringify({ mode: "pesticide", image, lang: "en" }),
       });
       const d = await r.json();
       if (r.ok && (d.source === "claude" || d.source === "gemini") && !d.fallback) {
-        setAiText(d.answer);
+        answerEn.current = d.answer;
+        await showInLang(lang, d.answer);
       } else {
         // 2) Offline: OCR the label and match our product database.
         const p = await ocrDetect(image);
@@ -220,7 +251,7 @@ export default function PesticideScanPage() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <div className="flex gap-1 bg-gray-100 rounded-lg p-0.5 w-fit">
           {LANGS.map((l) => (
-            <button key={l.code} onClick={() => setLang(l.code)}
+            <button key={l.code} onClick={() => switchLang(l.code)}
               className={`px-3 py-1 rounded-md text-sm font-semibold ${lang === l.code ? "bg-white shadow text-teal-700" : "text-gray-500"}`}>
               {l.label}
             </button>
@@ -278,7 +309,7 @@ export default function PesticideScanPage() {
         {!product && aiText && (
           <div className="rounded-xl bg-white border border-teal-100 p-3 shadow-sm">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold text-teal-800">🧴 Product details</span>
+              <span className="text-sm font-bold text-teal-800">🧴 Product details {translating && <span className="text-gray-400 font-normal">· translating…</span>}</span>
               <SpeakButton text={stripMarkdown(aiText)} lang={lang} label="Suno" />
             </div>
             <RichText text={aiText} />

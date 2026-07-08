@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
 
@@ -71,6 +71,9 @@ export default function SoilScanPage() {
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const answerEn = useRef("");
+  const transCache = useRef({});
 
   async function onFile(e) {
     const file = e.target.files?.[0];
@@ -85,20 +88,49 @@ export default function SoilScanPage() {
     }
   }
 
+  async function showInLang(target, english) {
+    const src = english ?? answerEn.current;
+    if (!src) return;
+    if (target === "en") { setAnswer(src); return; }
+    if (transCache.current[target]) { setAnswer(transCache.current[target]); return; }
+    setTranslating(true);
+    try {
+      const r = await fetch("/api/ai", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "translate", text: src, lang: target }),
+      });
+      const d = await r.json();
+      const t = r.ok ? d.answer : src;
+      transCache.current[target] = t;
+      setAnswer(t);
+    } catch { setAnswer(src); }
+    setTranslating(false);
+  }
+
+  function switchLang(code) {
+    setLang(code);
+    if (answerEn.current) showInLang(code);
+  }
+
   async function analyze() {
     if (!image) return;
     setLoading(true);
     setAnswer("");
     setOffline(false);
+    answerEn.current = ""; transCache.current = {};
     try {
       const r = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "soil", image, soilColor: color, lang }),
+        body: JSON.stringify({ mode: "soil", image, soilColor: color, lang: "en" }),
       });
       const d = await r.json();
       if (!r.ok) setAnswer("⚠ " + (d.error || "Something went wrong."));
-      else { setAnswer(d.answer); setOffline(!!d.fallback); }
+      else {
+        setOffline(!!d.fallback);
+        answerEn.current = d.answer;
+        await showInLang(lang, d.answer);
+      }
     } catch {
       setAnswer("⚠ Network error.");
     }
@@ -120,7 +152,7 @@ export default function SoilScanPage() {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex gap-1 bg-gray-100 rounded-lg p-0.5">
             {LANGS.map((l) => (
-              <button key={l.code} onClick={() => setLang(l.code)}
+              <button key={l.code} onClick={() => switchLang(l.code)}
                 className={`px-3 py-1 rounded-md text-sm font-semibold ${lang === l.code ? "bg-white shadow text-leaf-700" : "text-gray-500"}`}>
                 {l.label}
               </button>
@@ -155,7 +187,7 @@ export default function SoilScanPage() {
         {answer && (
           <div className="rounded-xl bg-white border border-amber-100 p-3 shadow-sm">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-bold text-amber-800">🟤 Soil analysis</span>
+              <span className="text-sm font-bold text-amber-800">🟤 Soil analysis {translating && <span className="text-gray-400 font-normal">· translating…</span>}</span>
               <SpeakButton text={stripMarkdown(answer)} lang={lang} label="Suno" />
             </div>
             <RichText text={answer} />

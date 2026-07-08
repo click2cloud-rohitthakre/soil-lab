@@ -107,7 +107,7 @@ async function callClaude(key, system, content) {
   const client = new Anthropic({ apiKey: key });
   const response = await client.messages.create({
     model: MODEL,
-    max_tokens: 1200,
+    max_tokens: 2600,
     system,
     messages: [{ role: "user", content }],
   });
@@ -130,7 +130,7 @@ async function callGemini(key, system, parts) {
   );
   const body = {
     contents: [{ role: "user", parts: gParts }],
-    generationConfig: { maxOutputTokens: 1400, temperature: 0.4 },
+    generationConfig: { maxOutputTokens: 2600, temperature: 0.4 },
   };
   if (system) body.system_instruction = { parts: [{ text: system }] };
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
@@ -155,6 +155,17 @@ export async function POST(request) {
   const gkey = await geminiKey();
 
   try {
+    // ---- Translate an existing answer into the chosen language ----
+    if (b.mode === "translate") {
+      const text = String(b.text || "").trim();
+      if (!text) return NextResponse.json({ error: "Nothing to translate" }, { status: 400 });
+      if (!b.lang || b.lang === "en" || !LANG[b.lang]) return NextResponse.json({ answer: text });
+      const system = `Translate the following into ${langName}. Keep ALL section headings, bullet points, numbers, doses, units and product/chemical names, and keep the markdown formatting (###, **bold**, bullet lists) intact. Do not add or remove content. Output ONLY the translation.`;
+      if (key) return NextResponse.json({ answer: await callClaude(key, system, [{ type: "text", text }]), source: "claude" });
+      if (gkey) return NextResponse.json({ answer: await callGemini(gkey, system, [{ text }]), source: "gemini" });
+      return NextResponse.json({ answer: text, fallback: true }); // no AI → return original
+    }
+
     // ---- AgriBot: customer support / navigation assistant ----
     if (b.mode === "bot") {
       const msg = String(b.message || "").trim();
