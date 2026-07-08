@@ -1,0 +1,19 @@
+{
+  "name": "AgriPilot.ai — Soil Testing Lab",
+  "short_name": "AgriPilot.ai",
+  "description": "AI-based soil testing lab: samples, results, soil health reports & analytics.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#256432",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

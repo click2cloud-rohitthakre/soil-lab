@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: #f2f5f1;
+  color: #1f2937;
+}
+
+/* Colourful section band — vibrant on screen */
+.rpt-band {
+  background: linear-gradient(90deg, #2f7d40, #3f7de0);
+  color: #fff;
+}
+.rpt-thead th {
+  background: linear-gradient(90deg, #2f7d40, #256b8f);
+  color: #fff;
+}
+.rpt-zebra:nth-child(even) {
+  background: #f4f9f4;
+}
+.rpt-page {
+  background: linear-gradient(160deg, #eaf6ee 0%, #eef3fb 60%, #f6f2e6 100%);
+}
+
+/* Print rules for the report page: colourful on screen → simple on paper */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+  }
+  /* Neutralise the screen-only colour so the PDF stays clean & simple */
+  .rpt-page {
+    background: #fff !important;
+  }
+  .rpt-band {
+    background: #f0f4f0 !important;
+    color: #256432 !important;
+  }
+  .rpt-thead th {
+    background: #eef4ee !important;
+    color: #1f2937 !important;
+  }
+  .rpt-zebra:nth-child(even) {
+    background: #fff !important;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}
