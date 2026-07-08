@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { dbGet } from "@/lib/db";
 import { getParameters, rateParameter, computeSoilScore, buildRecommendations } from "@/lib/soil";
+import { botReply } from "@/lib/botKnowledge";
 
 const MODEL = "claude-opus-4-8";
 const LANG = { en: "English", hi: "Hindi (Devanagari script)", mr: "Marathi (Devanagari script)" };
@@ -252,86 +253,6 @@ function soilFallback(mode, res) {
   }
   const recs = buildRecommendations(res);
   return `Soil advice (offline):\n• ${recs.join("\n• ")}\n\n(Add an AI key in Settings to get detailed answers to your questions in Hindi/Marathi.)`;
-}
-
-// ---- Offline AgriBot FAQ (used when no Claude key is set) ----
-const BOT_INTENTS = [
-  {
-    kw: ["contact", "phone", "call", "number", "email", "human", "baat", "sampark", "बात", "संपर्क", "फोन"],
-    en: "You can reach the AgriPilot.ai team directly — 📞 +91 7263975000, ✉ contact@agripilot.ai. Tap the contact bar below to call, email or WhatsApp us.",
-    hi: "AgriPilot.ai टीम से सीधे बात करें — 📞 +91 7263975000, ✉ contact@agripilot.ai. नीचे contact बार से कॉल/ईमेल/WhatsApp करें.",
-    mr: "AgriPilot.ai टीमशी थेट संपर्क करा — 📞 +91 7263975000, ✉ contact@agripilot.ai. खालील contact बार वापरा.",
-  },
-  {
-    kw: ["price", "cost", "charge", "fee", "rate", "paisa", "kitna", "kimat", "कीमत", "शुल्क", "पैसे", "दर"],
-    en: "Soil test charges depend on the package. For exact pricing please contact our team — 📞 +91 7263975000. You can also see/raise an invoice in the Billing section.",
-    hi: "मिट्टी जाँच का शुल्क पैकेज पर निर्भर है. सही कीमत के लिए हमारी टीम से संपर्क करें — 📞 +91 7263975000. Billing सेक्शन में इनवॉइस भी देख सकते हैं.",
-    mr: "माती चाचणीचे शुल्क पॅकेजवर अवलंबून. नेमक्या किमतीसाठी टीमशी संपर्क करा — 📞 +91 7263975000. Billing विभागात इनव्हॉइस पाहू शकता.",
-  },
-  {
-    kw: ["soil test", "mitti", "sample", "register", "jaanch", "test karna", "मिट्टी", "जाँच", "नमूना"],
-    en: "To test soil: register the client & sample (Samples → New), enter the lab results, and a colourful Soil Health Report with a fertilizer plan is generated. Open the Samples page to start.",
-    hi: "मिट्टी जाँच के लिए: क्लाइंट व सैंपल रजिस्टर करें (Samples → New), लैब रिज़ल्ट भरें — रंगीन Soil Health Report + खाद योजना बन जाती है. शुरू करने के लिए Samples पेज खोलें.",
-    mr: "माती तपासणीसाठी: क्लायंट व सॅम्पल नोंदवा (Samples → New), निकाल भरा — रंगीत Soil Health Report + खत योजना तयार होते. सुरू करण्यासाठी Samples पेज उघडा.",
-  },
-  {
-    kw: ["report", "riport", "pdf", "health report", "रिपोर्ट"],
-    en: "Once results are entered, open the sample and tap 'View report'. You can print/save as PDF, listen to it by voice, and share via QR or WhatsApp.",
-    hi: "रिज़ल्ट भरने के बाद सैंपल खोलें और 'View report' दबाएँ. PDF सेव, आवाज़ में सुनना, और QR/WhatsApp से शेयर कर सकते हैं.",
-    mr: "निकाल भरल्यावर सॅम्पल उघडा व 'View report' दाबा. PDF सेव्ह, आवाजात ऐकणे, QR/WhatsApp शेअर करता येते.",
-  },
-  {
-    kw: ["disease", "leaf", "patti", "bimari", "keeda", "rog", "पत्ती", "बीमारी", "रोग"],
-    en: "Use Crop Disease Scan — take a photo of the affected leaf and AI tells you the likely disease and treatment. Open the 'Crop Disease Scan' page (green camera button).",
-    hi: "Crop Disease Scan इस्तेमाल करें — प्रभावित पत्ती की फोटो लें, AI बीमारी व इलाज बताएगा. 'Crop Disease Scan' पेज (हरा कैमरा बटन) खोलें.",
-    mr: "Crop Disease Scan वापरा — प्रभावित पानाचा फोटो घ्या, AI रोग व उपचार सांगेल. 'Crop Disease Scan' पेज (हिरवा कॅमेरा) उघडा.",
-  },
-  {
-    kw: ["soil scan", "soil colour", "soil color", "soil type", "mitti photo", "मिट्टी फोटो", "soil kaisi"],
-    en: "Use Soil Scan — take a photo of bare soil and AI estimates its colour, texture and likely type. Open the 'Soil Scan' page (brown camera button).",
-    hi: "Soil Scan इस्तेमाल करें — खुली मिट्टी की फोटो लें, AI रंग/टेक्सचर/प्रकार बताएगा. 'Soil Scan' पेज (भूरा कैमरा बटन) खोलें.",
-    mr: "Soil Scan वापरा — मोकळ्या मातीचा फोटो घ्या, AI रंग/पोत/प्रकार सांगेल. 'Soil Scan' पेज (तपकिरी कॅमेरा) उघडा.",
-  },
-  {
-    kw: ["crop", "fasal", "kaunsi fasal", "recommend", "fertilizer", "khaad", "dose", "फसल", "खाद", "उर्वरक", "पीक"],
-    en: "Open a sample and use the AI Soil Advisor for best-crop suggestions, and the Season Companion for a month-by-month crop plan with fertilizer doses. The Crops page has a full reference too.",
-    hi: "सैंपल खोलकर AI Soil Advisor से सही फसल सुझाव और Season Companion से महीना-दर-महीना खाद योजना पाएँ. Crops पेज पर पूरी जानकारी है.",
-    mr: "सॅम्पल उघडून AI Soil Advisor कडून योग्य पीक सल्ला व Season Companion कडून महिना-दर-महिना खत योजना मिळवा. Crops पेजवर संपूर्ण माहिती आहे.",
-  },
-  {
-    kw: ["map", "naksha", "soil map", "नक्शा", "मानचित्र"],
-    en: "The Map page shows all your samples by location, plus an 'India Soil Groups' layer (Black/Red/Alluvial/Laterite) and scientific soil layers. Open the Map page.",
-    hi: "Map पेज आपके सभी सैंपल जगह अनुसार दिखाता है, साथ में 'India Soil Groups' लेयर (काली/लाल/जलोढ़/लैटेराइट). Map पेज खोलें.",
-    mr: "Map पेज तुमचे सर्व सॅम्पल स्थानानुसार दाखवतो, सोबत 'India Soil Groups' लेयर. Map पेज उघडा.",
-  },
-  {
-    kw: ["voice", "awaaz", "hindi", "marathi", "language", "bhasha", "sun", "आवाज", "भाषा", "हिंदी", "मराठी"],
-    en: "Yes! Reports and AI answers can be listened to by voice, and the AI Advisor works in English, Hindi and Marathi. Use the 🔊 buttons and the language toggle.",
-    hi: "हाँ! रिपोर्ट व AI जवाब आवाज़ में सुन सकते हैं, और AI Advisor अंग्रेज़ी/हिंदी/मराठी में काम करता है. 🔊 बटन व भाषा टॉगल इस्तेमाल करें.",
-    mr: "होय! रिपोर्ट व AI उत्तरे आवाजात ऐका, आणि AI Advisor इंग्रजी/हिंदी/मराठीत चालतो. 🔊 बटण व भाषा टॉगल वापरा.",
-  },
-  {
-    kw: ["hi", "hello", "hey", "namaste", "namaskar", "नमस्ते", "नमस्कार", "हाय"],
-    en: "Namaste! 🌱 I'm AgriBot from AgriPilot.ai. Ask me about soil testing, reports, disease/soil scan, crops, or how to contact us.",
-    hi: "नमस्ते! 🌱 मैं AgriPilot.ai का AgriBot हूँ. मिट्टी जाँच, रिपोर्ट, disease/soil scan, फसल, या संपर्क के बारे में पूछें.",
-    mr: "नमस्कार! 🌱 मी AgriPilot.ai चा AgriBot. माती चाचणी, रिपोर्ट, disease/soil scan, पीक किंवा संपर्काबद्दल विचारा.",
-  },
-];
-
-const BOT_FALLBACK = {
-  en: "Sorry, I couldn't fully answer that. Please contact the AgriPilot.ai team — 📞 +91 7263975000, ✉ contact@agripilot.ai — and they'll help you right away.",
-  hi: "माफ़ कीजिए, मैं इसका पूरा जवाब नहीं दे पाया. कृपया AgriPilot.ai टीम से संपर्क करें — 📞 +91 7263975000, ✉ contact@agripilot.ai — वे तुरंत मदद करेंगे.",
-  mr: "क्षमस्व, मला याचे पूर्ण उत्तर देता आले नाही. कृपया AgriPilot.ai टीमशी संपर्क करा — 📞 +91 7263975000, ✉ contact@agripilot.ai.",
-};
-
-function botReply(message, lang) {
-  const m = message.toLowerCase();
-  for (const intent of BOT_INTENTS) {
-    if (intent.kw.some((k) => m.includes(k))) {
-      return { answer: intent[lang] || intent.en, escalate: false };
-    }
-  }
-  return { answer: BOT_FALLBACK[lang] || BOT_FALLBACK.en, escalate: true };
 }
 
 // ---- Offline soil assessment from the photo's dominant colour ----
