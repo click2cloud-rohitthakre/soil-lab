@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Card, StatusBadge } from "@/components/ui";
+import { Card } from "@/components/ui";
 import HeroScene from "@/components/HeroScene";
 import FarmBackdrop from "@/components/FarmBackdrop";
 import { AnimatedNumber } from "@/components/charts";
@@ -141,30 +141,53 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Recent samples */}
-      <Card className="p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-gray-800">Recent samples</h2>
-          <Link href="/samples" className="text-leaf-700 text-sm font-medium hover:underline">View all →</Link>
+      {/* More tools */}
+      <div>
+        <h2 className="text-lg font-bold text-gray-800 mb-3">🧰 More tools</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <MiniTile href="/clients" title="Clients" sub="Farmers & organisations" icon="👨‍🌾" color="#256432" />
+          <MiniTile href="/guide" title="Soil Guide" sub="How to read a report" icon="📖" color="#0e7490" />
+          <MiniTile href="/settings" title="Settings" sub="Lab, AI keys & billing" icon="⚙️" color="#475569" />
         </div>
-        {stats?.recent?.length ? (
-          <div className="divide-y">
-            {stats.recent.map((s) => (
-              <Link key={s.id} href={`/samples/${s.id}`} className="flex items-center justify-between py-2.5 hover:bg-gray-50 -mx-2 px-2 rounded">
-                <div>
-                  <span className="font-medium text-gray-800">{s.sample_code}</span>
-                  <span className="text-gray-500 text-sm ml-2">{s.client_name}</span>
-                </div>
-                <StatusBadge status={s.status} />
-              </Link>
-            ))}
+      </div>
+
+      {/* Smart features spotlight */}
+      <div className="rounded-2xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden"
+        style={{ background: "linear-gradient(120deg,#0f2d1c 0%,#1f7a4d 55%,#0e7490 100%)" }}>
+        <div className="absolute inset-0 opacity-10"
+          style={{ backgroundImage: "radial-gradient(circle at 15% 20%, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+        <div className="relative">
+          <h2 className="text-lg font-bold flex items-center gap-2">✨ Smart features</h2>
+          <p className="text-white/70 text-xs mt-0.5">What makes AgriPilot.ai different</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <Feature icon="📸" title="AI photo scans" text="Soil, crop-disease & pesticide labels — instant answers from a photo." href="/pesticide" />
+            <Feature icon="🔊" title="Voice, Hindi & Marathi" text="Reports & AI answers you can read or listen to in your language." href="/leaf" />
+            <Feature icon="🗺️" title="India soil map" text="See regional soil groups & map every sample by location." href="/map" />
           </div>
-        ) : (
-          <p className="text-gray-500 text-sm">
-            No samples yet. <Link href="/clients" className="text-leaf-600 underline">Add a client</Link> to get started.
-          </p>
-        )}
-      </Card>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function MiniTile({ href, title, sub, icon, color }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 bg-white rounded-xl border border-gray-100 shadow-sm p-4 hover:shadow-md hover:-translate-y-0.5 transition-all">
+      <span className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style={{ background: color + "1a" }}>{icon}</span>
+      <div className="min-w-0">
+        <div className="font-semibold text-gray-800">{title}</div>
+        <div className="text-xs text-gray-500 truncate">{sub}</div>
+      </div>
+    </Link>
+  );
+}
+
+function Feature({ icon, title, text, href }) {
+  return (
+    <Link href={href} className="block bg-white/10 hover:bg-white/15 rounded-xl p-3.5 transition-colors">
+      <div className="text-2xl">{icon}</div>
+      <div className="font-semibold mt-1.5">{title}</div>
+      <div className="text-xs text-white/80 mt-0.5 leading-relaxed">{text}</div>
+    </Link>
   );
 }

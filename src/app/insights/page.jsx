@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui";
+import Link from "next/link";
+import { Card, StatusBadge } from "@/components/ui";
 import { AnimatedNumber, ScoreGauge, DonutChart, BarChart, MiniColumns, DeficiencyChart } from "@/components/charts";
 
 // Gradient KPI scorecard (Power BI style).
@@ -35,9 +36,11 @@ function Panel({ title, subtitle, children, className = "" }) {
 
 export default function InsightsPage() {
   const [an, setAn] = useState(null);
+  const [recent, setRecent] = useState([]);
 
   useEffect(() => {
     fetch("/api/analytics").then((r) => r.json()).then(setAn).catch(() => {});
+    fetch("/api/stats").then((r) => r.json()).then((d) => setRecent(d.recent || [])).catch(() => {});
   }, []);
 
   if (!an) return <div className="text-gray-500">Loading analytics…</div>;
@@ -116,6 +119,23 @@ export default function InsightsPage() {
             color: ["#7c5c33", "#2f7d40", "#3f7de0", "#d98a2b", "#8b5cf6"][i % 5],
           }))}
         />
+      </Panel>
+
+      {/* Recent samples */}
+      <Panel title="Recent samples" subtitle="Latest lab activity">
+        {recent.length ? (
+          <div className="divide-y">
+            {recent.map((s) => (
+              <Link key={s.id} href={`/samples/${s.id}`} className="flex items-center justify-between py-2.5 hover:bg-gray-50 -mx-2 px-2 rounded">
+                <div>
+                  <span className="font-medium text-gray-800">{s.sample_code}</span>
+                  <span className="text-gray-500 text-sm ml-2">{s.client_name}</span>
+                </div>
+                <StatusBadge status={s.status} />
+              </Link>
+            ))}
+          </div>
+        ) : <p className="text-gray-400 text-sm">No samples yet.</p>}
       </Panel>
 
       <p className="text-center text-xs text-gray-400 pt-2">
