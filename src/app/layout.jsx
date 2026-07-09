@@ -3,6 +3,7 @@ import Link from "next/link";
 import NavBar from "@/components/NavBar";
 import LogoutButton from "@/components/LogoutButton";
 import AgriBot from "@/components/AgriBot";
+import IntroSplash from "@/components/IntroSplash";
 
 export const metadata = {
   title: "AgriPilot.ai — Soil Testing Lab",
@@ -58,6 +59,7 @@ export default function RootLayout({ children }) {
           <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">{children}</main>
         </div>
         <AgriBot />
+        <IntroSplash />
       </body>
     </html>
   );
