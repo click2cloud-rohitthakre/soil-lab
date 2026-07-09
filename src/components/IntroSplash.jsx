@@ -34,11 +34,11 @@ export default function IntroSplash() {
         .ap-intro.ap-out{opacity:0;pointer-events:none;}
         @keyframes apSky{0%{filter:brightness(.6) saturate(.8)}45%{filter:brightness(1) saturate(1)}100%{filter:brightness(1.05)}}
 
-        .ap-sun{position:absolute;left:50%;top:38%;width:120px;height:120px;margin-left:-60px;border-radius:50%;
+        .ap-sun{position:absolute;left:50%;top:11%;width:128px;height:128px;margin-left:-64px;border-radius:50%;
           background:radial-gradient(circle,#fff7d6 0%,#ffd873 45%,#ff9e3d 100%);
-          box-shadow:0 0 70px 30px rgba(255,190,90,.55);
-          transform:translateY(160px) scale(.7);opacity:0;animation:apRise 3s cubic-bezier(.22,1,.36,1) .2s forwards;}
-        @keyframes apRise{0%{transform:translateY(160px) scale(.7);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+          box-shadow:0 0 90px 40px rgba(255,190,90,.5);
+          transform:translateY(180px) scale(.7);opacity:0;animation:apRise 3s cubic-bezier(.22,1,.36,1) .2s forwards;}
+        @keyframes apRise{0%{transform:translateY(180px) scale(.7);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
 
         .ap-layer{position:absolute;left:0;right:0;bottom:0;width:100%;opacity:0;animation:apFadeIn .9s ease forwards;}
         .ap-h1{bottom:0;animation-delay:.5s}
