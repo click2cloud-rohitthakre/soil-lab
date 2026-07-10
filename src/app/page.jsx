@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import HeroScene from "@/components/HeroScene";
-import FarmBackdrop from "@/components/FarmBackdrop";
 import { AnimatedNumber } from "@/components/charts";
 
 // Chooses the hero visual: a background video (/hero.mp4) if present,
@@ -97,29 +96,28 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Hero banner */}
-      <div className="rounded-2xl overflow-hidden shadow-lg border border-leaf-100 grid grid-cols-1 md:grid-cols-2">
-        <div className="relative text-white px-7 py-8 md:py-10 flex flex-col justify-center overflow-hidden">
-          <FarmBackdrop className="absolute inset-0 w-full h-full" />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(120deg, rgba(18,36,23,0.82) 0%, rgba(24,48,30,0.62) 55%, rgba(31,79,60,0.35) 100%)" }} />
-          <div className="relative" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.45)" }}>
-            <p className="text-accent-400 font-semibold tracking-[0.2em] text-xs">👋 WELCOME TO AGRIPILOT.AI</p>
-            <h1 className="text-3xl md:text-4xl font-extrabold mt-2 leading-tight drop-shadow">AI-Based Soil Testing Lab</h1>
-            <p className="text-white/90 mt-3 text-sm md:text-base max-w-md">
-              Test soil, scan crops & products, and generate soil health reports with fertilizer recommendations.
-            </p>
-            <p className="mt-4 text-white/85 text-sm">
-              with the support of <span className="font-semibold text-white">Click2Cloud</span> and{" "}
-              <span className="font-semibold text-white">Microsoft Research</span>
-            </p>
-            <div className="mt-5">
-              <Link href="/samples?new=1" className="inline-block bg-white text-leaf-700 hover:bg-leaf-50 px-5 py-2.5 rounded-lg text-sm font-semibold shadow">
-                + Register Sample
-              </Link>
-            </div>
+      {/* Hero banner — real field photo across the whole banner, text over a scrim */}
+      <div className="relative rounded-2xl overflow-hidden shadow-lg border border-leaf-100 h-[290px] md:h-[360px]" style={{ background: "#0a1a0f" }}>
+        <div className="absolute inset-0"><HeroImage /></div>
+        {/* readability scrim: dark on the left, clear photo on the right */}
+        <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(8,22,13,0.92) 0%, rgba(8,22,13,0.7) 42%, rgba(8,22,13,0.25) 72%, rgba(8,22,13,0.05) 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(8,22,13,0.5) 0%, transparent 40%)" }} />
+        <div className="relative h-full flex flex-col justify-center px-7 md:px-10 max-w-xl text-white" style={{ textShadow: "0 1px 10px rgba(0,0,0,0.55)" }}>
+          <p className="text-accent-400 font-semibold tracking-[0.2em] text-xs">👋 WELCOME TO AGRIPILOT.AI</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold mt-2 leading-tight">AI-Based Soil Testing Lab</h1>
+          <p className="text-white/90 mt-3 text-sm md:text-base max-w-md">
+            Test soil, scan crops &amp; products, and get a soil health report with fertilizer advice.
+          </p>
+          <p className="mt-3 text-white/85 text-sm">
+            with the support of <span className="font-semibold text-white">Click2Cloud</span> and{" "}
+            <span className="font-semibold text-white">Microsoft Research</span>
+          </p>
+          <div className="mt-5">
+            <Link href="/samples?new=1" className="inline-flex items-center gap-2 bg-accent-500 hover:bg-accent-600 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg">
+              🧪 Get your soil test in 48 hrs
+            </Link>
           </div>
         </div>
-        <div className="relative bg-gray-100 min-h-[220px] md:min-h-0"><HeroImage /></div>
       </div>
 
       {/* Slim KPI strip */}
