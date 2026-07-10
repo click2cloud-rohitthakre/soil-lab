@@ -12,7 +12,7 @@ const db = URL
 const rand = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rand(a, b + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const jit = (v) => v + rand(-0.25, 0.25);
+const jit = (v) => v + rand(-0.02, 0.02); // ~±2 km, stays on land
 const r2 = (n) => Math.round(n * 100) / 100;
 
 // [city, region, state/country, lat, lng]
