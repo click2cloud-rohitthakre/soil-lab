@@ -19,6 +19,12 @@ const SOIL_LAYERS = {
   sand: { map: "sand", layer: "sand_0-5cm_mean", label: "Sand %", hint: "High sand = light/sandy soil." },
   soc: { map: "soc", layer: "soc_0-5cm_mean", label: "Organic carbon", hint: "Darker = more organic matter / more fertile." },
 };
+// Official Government of India soil/nutrient maps (Soil Health Card portal).
+const GOVT_MAPS = [
+  { label: "SLUSI Soil Map", href: "https://soilhealth.dac.gov.in/soil-map" },
+  { label: "Nutrient Map · Cycle-II", href: "https://soilhealth.dac.gov.in/soil-map" },
+  { label: "Model Villages", href: "https://soilhealth.dac.gov.in/soil-map" },
+];
 const legendUrl = (cfg) =>
   `${WMS_BASE(cfg.map)}&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetLegendGraphic&SLD_VERSION=1.1.0&LAYER=${cfg.layer}&FORMAT=image/png`;
 
@@ -125,6 +131,23 @@ export default function MapPage() {
           ))}
         </div>
         {cfg && <p className="text-xs text-gray-500 mt-2">💡 {cfg.hint}</p>}
+
+        {/* Official Government soil maps (open in the SHC portal) */}
+        <div className="mt-3 pt-3 border-t border-gray-100">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold text-gray-700 mr-1">🏛️ Govt maps:</span>
+            {GOVT_MAPS.map((g) => (
+              <a key={g.label} href={g.href} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-100">
+                {g.label} <span className="text-xs">↗</span>
+              </a>
+            ))}
+          </div>
+          <p className="text-xs text-gray-400 mt-1.5">
+            Official maps from the Govt. Soil Health portal (soilhealth.dac.gov.in) — open in a new tab. Our “Soil type”
+            layer above is live & zoomable inside the app.
+          </p>
+        </div>
       </Card>
 
       <div className="relative">
