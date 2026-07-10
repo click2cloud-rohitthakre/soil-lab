@@ -104,7 +104,7 @@ function BillingInner() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">🧾 Billing &amp; Revenue</h1>
-          <p className="text-gray-500 text-sm">Invoices banao, payment track karo, aur kamai dekho.</p>
+          <p className="text-gray-500 text-sm">Create invoices, track payments, and see your revenue.</p>
         </div>
         <Button onClick={() => setShowForm((v) => !v)}>{showForm ? "✕ Close" : "+ New invoice"}</Button>
       </div>

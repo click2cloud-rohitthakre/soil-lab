@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
+import PestThumb from "@/components/PestThumb";
 import ScanActivity from "@/components/ScanActivity";
+import FeedbackBar from "@/components/FeedbackBar";
 import { logScan } from "@/lib/scanLog";
 import { matchProduct, searchProducts, productToText, productDetails, PEST_FIELDS } from "@/lib/pesticides";
 
@@ -62,19 +64,15 @@ function ProductCard({ p, lang }) {
           <div className="font-bold">🧴 {p.ai}</div>
           <div className="text-[11px] text-teal-100">{p.contains}</div>
         </div>
-        <SpeakButton text={productToText(p, lang)} lang={lang} label="Suno" />
+        <SpeakButton text={productToText(p, lang)} lang={lang} label="Listen" />
       </div>
       <div className="p-4">
         <Row label={L.type}>{p.type}</Row>
         <Row label={L.contains}>{p.contains}</Row>
         <Row label={L.mode}>{p.mode}</Row>
         <Row label={L.pests}>
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {p.pests.map((x) => (
-              <span key={x.n} className="inline-flex items-center gap-1 bg-red-50 text-red-700 rounded-full px-2 py-0.5 text-xs font-medium">
-                <span>{x.e}</span>{x.n}
-              </span>
-            ))}
+          <div className="flex gap-3 mt-1 overflow-x-auto pb-1">
+            {p.pests.map((x) => <PestThumb key={x.n} name={x.n} emoji={x.e} />)}
           </div>
         </Row>
         <Row label={L.crops}>
@@ -110,7 +108,7 @@ function ProductCard({ p, lang }) {
         <Row label={L.tech}>{p.tech}</Row>
 
         <div className="mt-2 rounded-lg bg-red-50 border border-red-100 p-2.5 text-xs text-red-700">
-          ⚠ The printed label is the final authority — always follow its dose & instructions. Doubt ho to
+          ⚠ The printed label is the final authority — always follow its dose & instructions. If in doubt, contact
           AgriPilot.ai — contact@agripilot.ai · +91 7263975000.
         </div>
       </div>
@@ -248,7 +246,7 @@ export default function PesticideScanPage() {
       <div className="rounded-2xl p-6 text-white shadow-lg" style={{ background: "linear-gradient(120deg,#134e4a,#0e7490)" }}>
         <h1 className="text-2xl font-extrabold flex items-center gap-2">🧴 Pesticide Scan</h1>
         <p className="text-white/85 text-sm mt-1">
-          Bottle ki photo lo ya naam search karo — product ka contain, use, dose, crop, pest aur safety turant milega. 🌿
+          Photograph the bottle or search the name — get the product's contents, use, dose, crops, pests and safety. 🌿
         </p>
       </div>
 
@@ -284,7 +282,7 @@ export default function PesticideScanPage() {
 
         {/* Manual search — always works, no photo needed */}
         <div>
-          <div className="text-xs text-gray-500 mb-1">Ya product ka naam / active ingredient type karo:</div>
+          <div className="text-xs text-gray-500 mb-1">Or type the product name / active ingredient:</div>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -303,7 +301,7 @@ export default function PesticideScanPage() {
             </div>
           )}
           {query && results.length === 0 && (
-            <div className="text-xs text-gray-400 mt-1">Is naam se product nahi mila — spelling check karo ya team se poochho.</div>
+            <div className="text-xs text-gray-400 mt-1">No product found for that name — check the spelling or contact our team.</div>
           )}
         </div>
 
@@ -314,23 +312,25 @@ export default function PesticideScanPage() {
           <div className="rounded-xl bg-white border border-teal-100 p-3 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-teal-800">🧴 Product details {translating && <span className="text-gray-400 font-normal">· translating…</span>}</span>
-              <SpeakButton text={stripMarkdown(aiText)} lang={lang} label="Suno" />
+              <SpeakButton text={stripMarkdown(aiText)} lang={lang} label="Listen" />
             </div>
             <RichText text={aiText} />
           </div>
         )}
 
+        {(product || aiText) && <FeedbackBar context="pesticide" />}
+
         {notFound && (
           <p className="text-xs text-amber-600">
-            ℹ Photo se product pehchaan nahi paaya. Upar search box me naam type karo, ya AI key (Settings → AI)
-            add karo taaki AI seedha label padh sake.
+            ℹ Couldn't identify the product from the photo. Type the name in the search box above, or add an AI key
+            (Settings → AI) so the AI can read the label directly.
           </p>
         )}
 
         <div className="rounded-lg bg-red-50 border border-red-100 p-3 text-xs text-red-700">
           ⚠ <b>Safety first:</b> The printed label is the final authority — always follow its dose & instructions.
           Wear gloves/mask, don't spray against the wind, keep away from children, respect the pre-harvest waiting
-          period. Doubt ho to <b>AgriPilot.ai Agronomy team</b> — contact@agripilot.ai · +91 7263975000.
+          period. If in doubt, contact the <b>AgriPilot.ai Agronomy team</b> — contact@agripilot.ai · +91 7263975000.
         </div>
       </div>
 

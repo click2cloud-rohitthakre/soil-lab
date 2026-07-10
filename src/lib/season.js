@@ -26,49 +26,49 @@ export function buildSeasonPlan(result, crop) {
 
   // 1) Land preparation + basal dose (at sowing / day 0)
   const s1 = [];
-  s1.push("2–4 tonne/acre well-rotted FYM or compost mila kar khet taiyaar karein.");
+  s1.push("Prepare the field with 2–4 tonne/acre of well-rotted FYM or compost.");
   for (const a of soilAmend) s1.push(a);
-  if (npk.P) s1.push(`Poora phosphorus basal (bijai ke samay): ${npk.P.product}.`);
-  if (npk.K) s1.push(`Poora potash basal: ${npk.K.product}.`);
-  if (npk.N) s1.push(`Nitrogen ka ~1/3 hissa basal me (baaki top-dressing me).`);
-  if (toneOf(result, "zinc") === "bad") s1.push("Zinc basal me: 10 kg/acre zinc sulphate.");
+  if (npk.P) s1.push(`Apply all phosphorus as a basal dose (at sowing): ${npk.P.product}.`);
+  if (npk.K) s1.push(`Apply all potash as a basal dose: ${npk.K.product}.`);
+  if (npk.N) s1.push(`Apply ~1/3 of the nitrogen at basal (the rest in top-dressings).`);
+  if (toneOf(result, "zinc") === "bad") s1.push("Zinc at basal: 10 kg/acre zinc sulphate.");
   stages.push({ icon: "🪏", title: "Land prep & basal dose", timing: "Sowing / Day 0", actions: s1 });
 
   // 2) First top-dressing + early care (~20–25 days)
   const s2 = [];
-  if (npk.N) s2.push("Nitrogen ka doosra hissa (urea) top-dressing ke roop me daalein.");
-  s2.push("Pehli nirai-gudai (weeding) karein aur khet nadinon se saaf rakhein.");
-  s2.push("Mitti me nami banaye rakhein — zaroorat par halki sinchai.");
+  if (npk.N) s2.push("Apply the second part of nitrogen (urea) as a top-dressing.");
+  s2.push("Do the first weeding and keep the field free of weeds.");
+  s2.push("Keep the soil moist — light irrigation when needed.");
   stages.push({ icon: "🌱", title: "Early growth & 1st top-dressing", timing: "~20–25 days", actions: s2 });
 
   // 3) Active vegetative growth (~40–45 days)
   const s3 = [];
-  if (npk.N) s3.push("Nitrogen ka aakhri hissa daalein (agar 3 splits me de rahe hain).");
+  if (npk.N) s3.push("Apply the final part of nitrogen (if using 3 splits).");
   if (foliar.length) for (const f of foliar) s3.push(f);
-  else s3.push("Patton ka rang/vikas dekhein; kami dikhe to foliar spray karein.");
-  s3.push("Keet/rog ke liye nigraani rakhein aur zaroorat par control karein.");
+  else s3.push("Watch leaf colour/growth; if a deficiency shows, use a foliar spray.");
+  s3.push("Monitor for pests/diseases and control them when needed.");
   stages.push({ icon: "🌿", title: "Vegetative growth", timing: "~40–45 days", actions: s3 });
 
   // 4) Flowering / fruiting (~60–70 days) — critical stage
   const s4 = [];
-  s4.push("Phool/phal ke samay zyada nitrogen na dein — potash aur boron ka dhyan rakhein.");
-  s4.push("Ye critical stage hai: paani ki kami bilkul na hone dein.");
-  if (toneOf(result, "boron") === "bad") s4.push("Boron kam hai — 0.1% borax ka foliar spray phool aane par.");
+  s4.push("Avoid excess nitrogen at flowering/fruiting — focus on potash and boron.");
+  s4.push("This is a critical stage: never let the crop go short of water.");
+  if (toneOf(result, "boron") === "bad") s4.push("Boron is low — foliar spray 0.1% borax at flowering.");
   stages.push({ icon: "🌸", title: "Flowering / fruiting", timing: "~60–70 days", actions: s4 });
 
   // 5) Maturity & harvest
   const s5 = [];
-  s5.push("Katai se 7–10 din pehle sinchai band karein.");
-  s5.push("Sahi paripakvta (maturity) par katai karein — na jaldi, na der.");
-  s5.push("Agli fasal se pehle dobara mitti jaanch karwayein.");
+  s5.push("Stop irrigation 7–10 days before harvest.");
+  s5.push("Harvest at proper maturity — neither too early nor too late.");
+  s5.push("Test the soil again before the next crop.");
   stages.push({ icon: "🌾", title: "Maturity & harvest", timing: "Season end", actions: s5 });
 
   return {
     crop: crop.name,
     season: crop.season,
     note: isPerennial
-      ? "Perennial/annual crop — day markers approximate hain; apne local calendar ke hisaab se adjust karein."
-      : `${crop.season} crop — day markers approximate hain; local agro-climate ke hisaab se adjust karein.`,
+      ? "Perennial/annual crop — day markers are approximate; adjust to your local calendar."
+      : `${crop.season} crop — day markers are approximate; adjust to your local agro-climate.`,
     stages,
   };
 }

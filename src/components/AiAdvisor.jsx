@@ -89,7 +89,7 @@ export default function AiAdvisor({ sampleId }) {
         {answer && (
           <div className="rounded-lg bg-gray-50 border border-gray-100 p-4 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
             <div className="flex justify-end mb-2">
-              <SpeakButton text={answer} lang={lang} label="Suno" />
+              <SpeakButton text={answer} lang={lang} label="Listen" />
             </div>
             {answer}
             {offline && (

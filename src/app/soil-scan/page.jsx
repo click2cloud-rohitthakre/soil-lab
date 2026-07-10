@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
 import ScanActivity from "@/components/ScanActivity";
+import FeedbackBar from "@/components/FeedbackBar";
 import { logScan } from "@/lib/scanLog";
 
 const LANGS = [
@@ -148,7 +149,7 @@ export default function SoilScanPage() {
       <div className="rounded-2xl p-6 text-white shadow-lg" style={{ background: "linear-gradient(120deg,#5a3b25,#8a5a34)" }}>
         <h1 className="text-2xl font-extrabold flex items-center gap-2">🟤 Soil Scan</h1>
         <p className="text-white/85 text-sm mt-1">
-          Mitti ki photo bhejo, mitti ko jaano — rang, texture, soil type aur suggestions AI turant bataye. 🌱
+          Take a photo of the soil and let AI estimate its colour, texture, likely type and give suggestions. 🌱
         </p>
       </div>
 
@@ -192,7 +193,7 @@ export default function SoilScanPage() {
           <div className="rounded-xl bg-white border border-amber-100 p-3 shadow-sm">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-amber-800">🟤 Soil analysis {translating && <span className="text-gray-400 font-normal">· translating…</span>}</span>
-              <SpeakButton text={stripMarkdown(answer)} lang={lang} label="Suno" />
+              <SpeakButton text={stripMarkdown(answer)} lang={lang} label="Listen" />
             </div>
             <RichText text={answer} />
             {offline && (
@@ -200,6 +201,7 @@ export default function SoilScanPage() {
                 ℹ Offline colour estimate. Add an AI key in Settings → AI for a detailed photo analysis.
               </p>
             )}
+            <FeedbackBar context="soil" />
           </div>
         )}
         <p className="text-xs text-gray-400">

@@ -112,6 +112,14 @@ CREATE TABLE IF NOT EXISTS scan_logs (
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_scanlogs_created ON scan_logs(created_at);
+CREATE TABLE IF NOT EXISTS feedback (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  context     TEXT,
+  rating      INTEGER,
+  comment     TEXT,
+  username    TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 async function initDb() {

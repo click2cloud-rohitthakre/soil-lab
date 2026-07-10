@@ -72,7 +72,7 @@ export default function SpeakButton({ text, lang = "en", className = "", label }
         </>
       ) : (
         <>
-          <span className="text-base leading-none">🔊</span> {label || "Suno"}
+          <span className="text-base leading-none">🔊</span> {label || "Listen"}
         </>
       )}
     </button>

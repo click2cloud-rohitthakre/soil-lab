@@ -23,7 +23,7 @@ export default function ReportVoice({ sample }) {
 
   return (
     <div className="no-print mb-4 rounded-xl border border-leaf-200 bg-leaf-50/60 p-3 flex items-center gap-3 flex-wrap">
-      <span className="text-sm font-semibold text-leaf-800">🎧 Report suniye:</span>
+      <span className="text-sm font-semibold text-leaf-800">🎧 Listen to report:</span>
       <div className="flex gap-1 bg-white rounded-lg p-0.5 border border-leaf-100">
         {LANGS.map((l) => (
           <button
@@ -38,7 +38,7 @@ export default function ReportVoice({ sample }) {
         ))}
       </div>
       <SpeakButton text={text} lang={lang} label="Play" />
-      <span className="text-xs text-gray-500">Bina padhe report sun sakte ho.</span>
+      <span className="text-xs text-gray-500">Listen to the report without reading.</span>
     </div>
   );
 }

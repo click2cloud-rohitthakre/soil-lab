@@ -33,7 +33,7 @@ export default function ScanActivity({ refresh = 0 }) {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-5 max-w-2xl mx-auto">
       <h2 className="font-semibold text-gray-800 flex items-center gap-2">🕒 Recent scans</h2>
-      <p className="text-xs text-gray-400 mb-3">Kisne, kaunsa scan, kahan se aur kab kiya</p>
+      <p className="text-xs text-gray-400 mb-3">Who ran which scan, from where and when</p>
       {logs.length ? (
         <ul className="divide-y">
           {logs.map((l) => (

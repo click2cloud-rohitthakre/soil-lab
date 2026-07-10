@@ -168,8 +168,8 @@ export default function SettingsPage() {
       <Card className="p-5">
         <h2 className="font-semibold text-gray-800 mb-2">🔌 Machine / Device integration</h2>
         <p className="text-gray-500 text-sm mb-3">
-          Aapki soil testing machine ka companion software readings is URL par bhej sakta hai —
-          report apne aap bhar jayegi. (API key upar set/change kar sakte hain.)
+          Your soil testing machine's companion software can post readings to this URL —
+          the report fills in automatically. (Set/change the API key above.)
         </p>
         <div className="text-sm space-y-2">
           <div>
@@ -190,8 +190,8 @@ export default function SettingsPage() {
           </div>
         </div>
         <p className="text-xs text-gray-400 mt-3">
-          Bluetooth/USB direct-read ke liye machine ka protocol (BLE UUID / serial format) chahiye — companion
-          app/vendor se milne par add kiya ja sakta hai.
+          For Bluetooth/USB direct-read, the machine's protocol (BLE UUID / serial format) is needed — it can be
+          added once the companion app/vendor provides it.
         </p>
       </Card>
 
@@ -208,13 +208,13 @@ export default function SettingsPage() {
             )}
           </div>
           <p className="text-gray-600 text-sm mb-3">
-            Ye <b>free</b> hai aur isse Pesticide Scan, Soil Scan, Crop Disease Scan aur AgriBot — sab <b>koi bhi photo</b>
-            padh ke poori jaankari denge (Google Lens jaisa). Steps:
+            This is <b>free</b> and lets Pesticide Scan, Soil Scan, Crop Disease Scan and AgriBot read <b>any photo</b>
+            and give full details (like Google Lens). Steps:
           </p>
           <ol className="text-sm text-gray-600 list-decimal pl-5 space-y-1 mb-3">
-            <li><b>aistudio.google.com/app/apikey</b> kholo (Google account se login).</li>
-            <li>“<b>Create API key</b>” dabao → key copy karo.</li>
-            <li>Yahan neeche paste karke Save karo.</li>
+            <li>Open <b>aistudio.google.com/app/apikey</b> (sign in with a Google account).</li>
+            <li>Click “<b>Create API key</b>” → copy the key.</li>
+            <li>Paste it below and Save.</li>
           </ol>
           <Field label="Google Gemini API key">
             <Input
@@ -231,7 +231,7 @@ export default function SettingsPage() {
             )}
             {geminiSaved && <span className="text-green-600 text-sm">{geminiSaved}</span>}
           </div>
-          <p className="text-xs text-gray-400 mt-2">Free tier ek lab ke liye kaafi hai. Key sirf server par store hoti hai.</p>
+          <p className="text-xs text-gray-400 mt-2">The free tier is plenty for one lab. The key is stored only on the server.</p>
         </div>
 
         <div className="flex items-center gap-2 mb-2">
@@ -243,8 +243,8 @@ export default function SettingsPage() {
           )}
         </div>
         <p className="text-gray-500 text-sm mb-3">
-          AI Soil Advisor, Crop Recommendation aur Leaf Scan ke liye Anthropic (Claude) API key daalein.
-          Key sirf server par store hoti hai (kabhi wapas nahi dikhayi jaati).
+          Add an Anthropic (Claude) API key for the AI Soil Advisor, Crop Recommendation and scans.
+          The key is stored only on the server (never shown again).
         </p>
         <Field label="Anthropic API key">
           <Input
@@ -275,8 +275,8 @@ export default function SettingsPage() {
             )}
           </div>
           <p className="text-gray-500 text-sm mb-3">
-            Leaf Scan me real disease detection ke liye <b>Plant.id (Kindwise)</b> API key daalein — free tier
-            available. Key mile: <span className="text-gray-600">plant.id</span> ya <span className="text-gray-600">kindwise.com</span> par free signup se.
+            Add a <b>Plant.id (Kindwise)</b> API key for dedicated crop-disease detection — a free tier is
+            available. Get a key with a free signup at <span className="text-gray-600">plant.id</span> or <span className="text-gray-600">kindwise.com</span>.
           </p>
           <Field label="Plant.id API key">
             <Input
@@ -303,7 +303,7 @@ export default function SettingsPage() {
       <Card className="p-5">
         <h2 className="font-semibold text-gray-800 mb-2">🧾 Billing</h2>
         <p className="text-gray-500 text-sm mb-4">
-          Invoice ke default values. Billing page par naya invoice banate waqt ye apne aap bhar jayenge.
+          Default invoice values. These auto-fill when you create a new invoice on the Billing page.
         </p>
         <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Default test price (₹)"><Input type="number" step="1" value={form.test_price} onChange={(e) => set("test_price", e.target.value)} placeholder="500" /></Field>

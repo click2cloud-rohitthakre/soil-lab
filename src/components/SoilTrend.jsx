@@ -43,7 +43,7 @@ export default function SoilTrend({ clientId, clientName }) {
       </div>
       <div className="p-5 space-y-5">
         <p className="text-xs text-gray-500">
-          {points.length} tests compare kiye gaye. Har dobara jaanch pe mitti kaise badli — niche dekhein.
+          Comparing {points.length} tests — see how this farmer's soil has changed over time.
         </p>
         <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-1">Overall score (0–100)</h3>

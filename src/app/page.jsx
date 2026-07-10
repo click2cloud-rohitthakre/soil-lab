@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import HeroScene from "@/components/HeroScene";
+import WeatherCard from "@/components/WeatherCard";
 import { AnimatedNumber } from "@/components/charts";
 
 // Chooses the hero visual: a background video (/hero.mp4) if present,
@@ -127,6 +128,9 @@ export default function Dashboard() {
         <Stat label="Pending" value={stats?.pending ?? 0} ready={!!stats} href="/samples?status=received" accent="text-amber-600" icon="⏳" />
         <Stat label="Completed" value={stats?.completed ?? 0} ready={!!stats} href="/samples?status=completed" accent="text-leaf-600" icon="✅" />
       </div>
+
+      {/* Weather + field advice */}
+      <WeatherCard />
 
       {/* Quick actions — the heart of the dashboard */}
       <div>

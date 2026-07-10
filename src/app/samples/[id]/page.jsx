@@ -246,8 +246,8 @@ export default function SampleDetail({ params }) {
           {importOpen && (
             <div className="px-4 pb-4 space-y-3">
               <p className="text-xs text-gray-500">
-                Machine / companion software se readings ki file (CSV) upload karo, ya values paste karo —
-                pH, EC, N, P, K etc. apne aap bhar jayenge.
+                Upload a readings file (CSV) from the machine / companion software, or paste the values —
+                pH, EC, N, P, K etc. fill in automatically.
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 bg-white border border-gray-300 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer">
@@ -258,7 +258,7 @@ export default function SampleDetail({ params }) {
               <textarea
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
-                placeholder={"Ya yahan paste karo, jaise:\npH, 6.5\nEC, 0.4\nNitrogen, 280\nPhosphorus, 18\nPotassium, 240"}
+                placeholder={"Or paste here, e.g.:\npH, 6.5\nEC, 0.4\nNitrogen, 280\nPhosphorus, 18\nPotassium, 240"}
                 rows={4}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-leaf-500"
               />

@@ -12,8 +12,8 @@ export default function SeasonCompanion({ result, sample }) {
     if (sample?.crop_intended && !crop) {
       return (
         <div className="rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-500">
-          🗓️ Season Companion: crop “{sample.crop_intended}” reference me nahi hai — kisi listed crop ko intended
-          crop set karein to poora season plan mil jayega.
+          🗓️ Season Companion: the crop “{sample.crop_intended}” isn't in our reference — set a listed crop as the
+          intended crop to get the full season plan.
         </div>
       );
     }
@@ -74,8 +74,8 @@ export default function SeasonCompanion({ result, sample }) {
         </ol>
 
         <p className="text-[11px] text-gray-400 mt-4">
-          General guidance based on this soil report and {plan.crop} RDF. Local agriculture officer / KVK ki salah
-          se fine-tune karein.
+          General guidance based on this soil report and the {plan.crop} RDF. Fine-tune with your local agriculture
+          officer / KVK.
         </p>
       </div>
     </div>
