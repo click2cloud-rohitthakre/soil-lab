@@ -99,6 +99,19 @@ CREATE TABLE IF NOT EXISTS invoices (
   FOREIGN KEY (sample_id) REFERENCES samples(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS idx_invoices_status ON invoices(status);
+CREATE TABLE IF NOT EXISTS scan_logs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  type        TEXT,
+  username    TEXT,
+  ip          TEXT,
+  device      TEXT,
+  user_agent  TEXT,
+  lat         REAL,
+  lng         REAL,
+  place       TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_scanlogs_created ON scan_logs(created_at);
 `;
 
 async function initDb() {

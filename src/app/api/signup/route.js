@@ -22,11 +22,8 @@ export async function POST(request) {
 
   // Auto sign-in after successful signup.
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(AUTH_COOKIE, AUTH_TOKEN, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  const cookieOpts = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 };
+  res.cookies.set(AUTH_COOKIE, AUTH_TOKEN, cookieOpts);
+  res.cookies.set("agri_user", name || username, cookieOpts);
   return res;
 }

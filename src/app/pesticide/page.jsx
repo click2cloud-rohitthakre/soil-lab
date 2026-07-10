@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
+import ScanActivity from "@/components/ScanActivity";
+import { logScan } from "@/lib/scanLog";
 import { matchProduct, searchProducts, productToText, productDetails, PEST_FIELDS } from "@/lib/pesticides";
 
 const LANGS = [
@@ -128,6 +130,7 @@ export default function PesticideScanPage() {
   const answerEn = useRef("");            // original English answer
   const transCache = useRef({});          // { hi, mr } cached translations
   const [translating, setTranslating] = useState(false);
+  const [logKey, setLogKey] = useState(0);
 
   const results = searchProducts(query);
 
@@ -236,6 +239,7 @@ export default function PesticideScanPage() {
     } catch {
       setAiText("⚠ Network error.");
     }
+    logScan("pesticide").then(() => setLogKey((k) => k + 1));
     setStatus(""); setLoading(false);
   }
 
@@ -329,6 +333,8 @@ export default function PesticideScanPage() {
           period. Doubt ho to <b>AgriPilot.ai Agronomy team</b> — contact@agripilot.ai · +91 7263975000.
         </div>
       </div>
+
+      <ScanActivity refresh={logKey} />
     </div>
   );
 }

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import SpeakButton from "@/components/SpeakButton";
 import RichText, { stripMarkdown } from "@/components/RichText";
+import ScanActivity from "@/components/ScanActivity";
+import { logScan } from "@/lib/scanLog";
 
 const LANGS = [
   { code: "en", label: "English" },
@@ -72,6 +74,7 @@ export default function SoilScanPage() {
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
   const [translating, setTranslating] = useState(false);
+  const [logKey, setLogKey] = useState(0);
   const answerEn = useRef("");
   const transCache = useRef({});
 
@@ -130,6 +133,7 @@ export default function SoilScanPage() {
         setOffline(!!d.fallback);
         answerEn.current = d.answer;
         await showInLang(lang, d.answer);
+        logScan("soil").then(() => setLogKey((k) => k + 1));
       }
     } catch {
       setAnswer("⚠ Network error.");
@@ -203,6 +207,8 @@ export default function SoilScanPage() {
           Need help? Contact the <b>AgriPilot.ai Agronomy team</b> — contact@agripilot.ai · +91 7263975000
         </p>
       </div>
+
+      <ScanActivity refresh={logKey} />
     </div>
   );
 }
