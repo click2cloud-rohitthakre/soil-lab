@@ -3,6 +3,7 @@
 import { getParameters, rateParameter, buildDosePlan, computeSoilScore } from "@/lib/soil";
 import { getCrop } from "@/lib/crops";
 import { ScoreGauge } from "@/components/charts";
+import FertilizerCost from "@/components/FertilizerCost";
 
 const PARAMS = getParameters();
 const toneColor = { good: "#166534", warn: "#92400e", bad: "#b91c1c" };
@@ -172,6 +173,14 @@ export default function ReportDocument({ sample, lab = {} }) {
         {plan.npk.length === 0 && plan.others.length === 0 && (
           <p>Soil fertility is in a healthy range. Maintain balanced fertilization and keep adding organic matter (FYM / compost) each season.</p>
         )}
+      </div>
+
+      {/* Fertilizer cost estimate */}
+      <div className="mb-4">
+        <div className="rpt-band rounded-md px-3 py-1.5 mb-3 font-semibold text-sm" style={exact}>
+          💰 Estimated Fertilizer Cost
+        </div>
+        <FertilizerCost result={res} cropName={sample.crop_intended} area={sample.area_acres} compact />
       </div>
 
       {res.remarks && (

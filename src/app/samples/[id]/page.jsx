@@ -11,6 +11,7 @@ import { ScoreGauge } from "@/components/charts";
 import AiAdvisor from "@/components/AiAdvisor";
 import SeasonCompanion from "@/components/SeasonCompanion";
 import SoilTrend from "@/components/SoilTrend";
+import FertilizerCost from "@/components/FertilizerCost";
 
 const PARAMS = getParameters();
 const PMAP = Object.fromEntries(PARAMS.map((p) => [p.key, p]));
@@ -353,6 +354,9 @@ export default function SampleDetail({ params }) {
 
       {/* AI Analysis & Fertilizer Dose Plan (screen only — report stays simple) */}
       <AnalysisPanel form={form} cropName={sample.crop_intended} />
+
+      {/* Fertilizer cost estimate (needs saved results) */}
+      {sample.result && <FertilizerCost result={sample.result} cropName={sample.crop_intended} area={sample.area_acres} />}
 
       {/* AI Season Companion — stage-wise crop calendar (needs saved results + a listed crop) */}
       {sample.result && <SeasonCompanion result={sample.result} sample={sample} />}
