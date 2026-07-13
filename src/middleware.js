@@ -9,6 +9,7 @@ function isPublic(pathname) {
     pathname === "/api/signup" ||
     pathname === "/api/device/ingest" ||
     pathname === "/api/weather/ingest" ||
+    pathname === "/api/water/ingest" ||
     pathname.startsWith("/r/") ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||

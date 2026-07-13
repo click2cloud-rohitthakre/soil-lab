@@ -85,6 +85,7 @@ const ACTIONS = [
   { href: "/crops", title: "Crops & Fertilizer", sub: "Reference & dose guide", icon: "🌾", gradient: "linear-gradient(135deg,#b45309,#f59e0b)" },
   { href: "/map", title: "Farm Map", sub: "Samples + India soil groups", icon: "🗺️", gradient: "linear-gradient(135deg,#3730a3,#6366f1)" },
   { href: "/weather", title: "Weather Station", sub: "Live weather + your station", icon: "🌦️", gradient: "linear-gradient(135deg,#0369a1,#0ea5e9)" },
+  { href: "/water", title: "Water Testing", sub: "Live pH, EC, ORP, DO…", icon: "💧", gradient: "linear-gradient(135deg,#0e7490,#22d3ee)" },
   { href: "/billing", title: "Billing", sub: "Invoices & revenue", icon: "🧾", gradient: "linear-gradient(135deg,#6d28d9,#a855f7)" },
   { href: "/insights", title: "Insights", sub: "Analytics & soil intelligence", icon: "📊", gradient: "linear-gradient(135deg,#0f2d1c,#123a6b)" },
 ];

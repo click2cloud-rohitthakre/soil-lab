@@ -11,7 +11,7 @@ export default function SettingsPage() {
   const [pw, setPw] = useState("");
   const [pwError, setPwError] = useState("");
 
-  const [form, setForm] = useState({ lab_name: "", lab_address: "", lab_contact: "", report_signatory: "", device_api_key: "", test_price: "", gst_pct: "", invoice_prefix: "", business_gstin: "", weather_station_name: "", weather_station_key: "" });
+  const [form, setForm] = useState({ lab_name: "", lab_address: "", lab_contact: "", report_signatory: "", device_api_key: "", test_price: "", gst_pct: "", invoice_prefix: "", business_gstin: "", weather_station_name: "", weather_station_key: "", water_station_name: "", water_station_key: "" });
   const [saved, setSaved] = useState("");
   const [origin, setOrigin] = useState("");
   const [aiConfigured, setAiConfigured] = useState(false);
@@ -43,6 +43,8 @@ export default function SettingsPage() {
       business_gstin: d.business_gstin || "",
       weather_station_name: d.weather_station_name || "",
       weather_station_key: d.weather_station_key || "",
+      water_station_name: d.water_station_name || "",
+      water_station_key: d.water_station_key || "",
     }));
     setAiConfigured(!!d.ai_configured);
     setPlantConfigured(!!d.plantid_configured);
@@ -344,6 +346,37 @@ export default function SettingsPage() {
           </div>
           <div className="flex items-center gap-3">
             <Button type="submit">Save weather station</Button>
+            {saved && <span className="text-green-600 text-sm">{saved}</span>}
+          </div>
+        </form>
+      </Card>
+
+      {/* Water testing machine */}
+      <Card className="p-5">
+        <h2 className="font-semibold text-gray-800 mb-2">💧 Water testing machine</h2>
+        <p className="text-gray-500 text-sm mb-3">
+          Connect your water-testing machine (e.g. Raspberry Pi) — it posts live readings (pH, EC, Temp, ORP,
+          turbidity, dissolved oxygen) shown on the Water Test page.
+        </p>
+        <form onSubmit={save} className="space-y-4">
+          <Field label="Machine name (shown on the Water Test page)">
+            <Input value={form.water_station_name} onChange={(e) => set("water_station_name", e.target.value)} placeholder="e.g. Lab water analyser" />
+          </Field>
+          <Field label="Machine API key (use in the x-api-key header)">
+            <Input value={form.water_station_key} onChange={(e) => set("water_station_key", e.target.value)} />
+          </Field>
+          <div className="text-sm space-y-2">
+            <div>
+              <div className="text-xs text-gray-500 mb-0.5">POST endpoint</div>
+              <code className="block bg-gray-100 rounded px-2 py-1 text-xs break-all">{origin}/api/water/ingest</code>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 mb-0.5">JSON body example</div>
+              <code className="block bg-gray-100 rounded px-2 py-1 text-xs whitespace-pre-wrap break-all">{`{ "ph": 7.2, "ec": 850, "temp": 26.4, "orp": 320, "turbidity": 1.8, "dissolved_oxygen": 7.5 }`}</code>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button type="submit">Save water machine</Button>
             {saved && <span className="text-green-600 text-sm">{saved}</span>}
           </div>
         </form>

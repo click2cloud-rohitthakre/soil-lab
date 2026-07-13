@@ -130,6 +130,17 @@ CREATE TABLE IF NOT EXISTS weather_readings (
   source       TEXT,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS water_readings (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  ph                REAL,
+  ec                REAL,
+  temp              REAL,
+  orp               REAL,
+  turbidity         REAL,
+  dissolved_oxygen  REAL,
+  source            TEXT,
+  created_at        TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 async function initDb() {
@@ -154,6 +165,9 @@ async function initDb() {
     // Personal weather-station integration
     weather_station_key: "wx-" + crypto.randomBytes(8).toString("hex"),
     weather_station_name: "",
+    // Water-testing machine integration
+    water_station_key: "wt-" + crypto.randomBytes(8).toString("hex"),
+    water_station_name: "",
   };
   for (const [k, v] of Object.entries(defaults)) {
     await client.execute({

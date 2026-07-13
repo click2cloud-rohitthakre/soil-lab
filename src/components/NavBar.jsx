@@ -10,6 +10,7 @@ const navItems = [
   { href: "/samples", label: "Samples" },
   { href: "/map", label: "Map" },
   { href: "/weather", label: "Weather" },
+  { href: "/water", label: "Water Test" },
   { href: "/leaf", label: "Crop Disease Scan" },
   { href: "/soil-scan", label: "Soil Scan" },
   { href: "/pesticide", label: "Pesticide Scan" },
