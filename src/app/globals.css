@@ -3,9 +3,28 @@
 @tailwind utilities;
 
 body {
-  background: #f2f5f1;
+  background: #eef2ec;
   color: #1f2937;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+/* Headings use the display font for a crafted, product-grade feel */
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.011em;
+}
+
+/* Refined selection + focus */
+::selection { background: #cfe3d6; color: #16241a; }
+
+/* Slim, subtle scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #c3d0c6 transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: #c3d0c6; border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #9fb3a4; }
 
 /* Colourful section band — vibrant on screen */
 .rpt-band {

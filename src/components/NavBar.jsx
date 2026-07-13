@@ -22,15 +22,17 @@ const navItems = [
 export default function NavBar() {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 text-sm shrink-0">
+    <nav className="flex gap-0.5 text-[13px] shrink-0">
       {navItems.map((n) => {
         const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
         return (
           <Link
             key={n.href}
             href={n.href}
-            className={`px-3 py-1.5 rounded transition-colors whitespace-nowrap ${
-              active ? "text-accent-400 font-semibold" : "text-white hover:bg-leaf-600"
+            className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap font-medium ${
+              active
+                ? "bg-white/15 text-white shadow-sm ring-1 ring-white/10"
+                : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
             {n.label}

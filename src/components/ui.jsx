@@ -2,7 +2,7 @@
 
 export function Card({ children, className = "" }) {
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 ${className}`}>
+    <div className={`bg-white rounded-xl shadow-card border border-gray-200/70 ${className}`}>
       {children}
     </div>
   );
@@ -10,13 +10,13 @@ export function Card({ children, className = "" }) {
 
 export function Button({ children, variant = "primary", className = "", ...props }) {
   const styles = {
-    primary: "bg-leaf-600 hover:bg-leaf-700 text-white",
-    secondary: "bg-white border border-gray-300 hover:bg-gray-50 text-gray-700",
-    danger: "bg-red-600 hover:bg-red-700 text-white",
+    primary: "bg-leaf-600 hover:bg-leaf-700 text-white shadow-sm",
+    secondary: "bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-sm",
+    danger: "bg-red-600 hover:bg-red-700 text-white shadow-sm",
   };
   return (
     <button
-      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-leaf-500/40 ${styles[variant]} ${className}`}
       {...props}
     >
       {children}

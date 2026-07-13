@@ -1,6 +1,10 @@
 import "./globals.css";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap" });
 import LogoutButton from "@/components/LogoutButton";
 import LiveClock from "@/components/LiveClock";
 import AgriBot from "@/components/AgriBot";
@@ -23,7 +27,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
       <body>
         {/* Subtle branded backdrop: soft brand-green wash + faint tiled logo mark */}
         <div
@@ -42,18 +46,20 @@ export default function RootLayout({ children }) {
           }}
         />
         <div className="min-h-screen flex flex-col">
-          <header className="no-print bg-leaf-700 text-white shadow">
-            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4 overflow-x-auto">
+          <header className="no-print sticky top-0 z-30 text-white shadow-soft border-b border-white/10"
+            style={{ background: "linear-gradient(90deg,#16241a 0%,#22392b 45%,#2c4a38 100%)" }}>
+            <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4 overflow-x-auto">
               <Link href="/" className="flex items-center gap-3 shrink-0">
-                <span className="bg-white rounded-lg px-3 py-1.5 inline-flex items-center shadow-sm">
+                <span className="bg-white rounded-lg px-2.5 py-1.5 inline-flex items-center shadow-sm">
                   <img src="/agripilot-logo.svg" alt="AgriPilot.ai" className="h-6 w-auto" />
                 </span>
-                <span className="hidden md:inline text-sm font-medium text-leaf-100/90 border-l border-leaf-500 pl-3">
-                  Soil Testing Lab
+                <span className="hidden lg:flex flex-col leading-tight border-l border-white/15 pl-3">
+                  <span className="text-[13px] font-semibold text-white/95">Soil Testing Lab</span>
+                  <span className="text-[10px] tracking-[0.18em] text-leaf-200/70 uppercase">Agronomy Suite</span>
                 </span>
               </Link>
               <NavBar />
-              <div className="ml-auto shrink-0 flex items-center gap-4">
+              <div className="ml-auto shrink-0 flex items-center gap-4 pl-2">
                 <LiveClock />
                 <LogoutButton />
               </div>
