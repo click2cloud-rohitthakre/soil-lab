@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
     "@libsql/client": "^0.17.4",
+    "html2pdf.js": "^0.14.0",
     "leaflet": "^1.9.4",
     "next": "^15.1.6",
     "qrcode": "^1.5.4",

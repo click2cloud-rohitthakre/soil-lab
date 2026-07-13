@@ -134,17 +134,22 @@ function SamplesInner() {
             {/* Mobile: card list */}
             <div className="sm:hidden divide-y">
               {samples.map((s) => (
-                <Link key={s.id} href={`/samples/${s.id}`} className="block p-4 hover:bg-gray-50">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-gray-800">{s.sample_code}</span>
-                    <StatusBadge status={s.status} />
+                <div key={s.id} className="p-4">
+                  <Link href={`/samples/${s.id}`} className="block hover:opacity-80">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-gray-800">{s.sample_code}</span>
+                      <StatusBadge status={s.status} />
+                    </div>
+                    <div className="text-sm text-gray-700 mt-1">{s.client_name}</div>
+                    <div className="text-xs text-gray-500 mt-1">{s.crop_intended || "—"} · {s.received_on}</div>
+                  </Link>
+                  <div className="flex items-center gap-4 mt-2">
+                    <Link href={`/samples/${s.id}`} className="text-leaf-700 text-sm font-medium">{s.has_result ? "View / Report →" : "Enter results →"}</Link>
+                    {s.has_result && (
+                      <Link href={`/samples/${s.id}/report?download=1`} className="text-blue-600 text-sm font-medium">⬇ Download PDF</Link>
+                    )}
                   </div>
-                  <div className="text-sm text-gray-700 mt-1">{s.client_name}</div>
-                  <div className="flex items-center justify-between mt-1">
-                    <span className="text-xs text-gray-500">{s.crop_intended || "—"} · {s.received_on}</span>
-                    <span className="text-leaf-700 text-sm font-medium">{s.has_result ? "View / Report →" : "Enter results →"}</span>
-                  </div>
-                </Link>
+                </div>
               ))}
             </div>
 
@@ -169,10 +174,15 @@ function SamplesInner() {
                       <td className="p-3 text-gray-600">{s.crop_intended || "—"}</td>
                       <td className="p-3 text-gray-600">{s.received_on}</td>
                       <td className="p-3"><StatusBadge status={s.status} /></td>
-                      <td className="p-3 text-right">
-                        <Link href={`/samples/${s.id}`} className="text-leaf-700 hover:underline">
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <Link href={`/samples/${s.id}`} className="text-leaf-700 hover:underline font-medium">
                           {s.has_result ? "View / Report" : "Enter results"}
                         </Link>
+                        {s.has_result && (
+                          <Link href={`/samples/${s.id}/report?download=1`} className="text-blue-600 hover:underline font-medium ml-4">
+                            ⬇ Download
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   ))}
