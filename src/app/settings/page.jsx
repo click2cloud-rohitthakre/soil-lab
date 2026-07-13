@@ -11,7 +11,7 @@ export default function SettingsPage() {
   const [pw, setPw] = useState("");
   const [pwError, setPwError] = useState("");
 
-  const [form, setForm] = useState({ lab_name: "", lab_address: "", lab_contact: "", report_signatory: "", device_api_key: "", test_price: "", gst_pct: "", invoice_prefix: "", business_gstin: "" });
+  const [form, setForm] = useState({ lab_name: "", lab_address: "", lab_contact: "", report_signatory: "", device_api_key: "", test_price: "", gst_pct: "", invoice_prefix: "", business_gstin: "", weather_station_name: "", weather_station_key: "" });
   const [saved, setSaved] = useState("");
   const [origin, setOrigin] = useState("");
   const [aiConfigured, setAiConfigured] = useState(false);
@@ -41,6 +41,8 @@ export default function SettingsPage() {
       gst_pct: d.gst_pct || "0",
       invoice_prefix: d.invoice_prefix || "INV",
       business_gstin: d.business_gstin || "",
+      weather_station_name: d.weather_station_name || "",
+      weather_station_key: d.weather_station_key || "",
     }));
     setAiConfigured(!!d.ai_configured);
     setPlantConfigured(!!d.plantid_configured);
@@ -312,6 +314,36 @@ export default function SettingsPage() {
           <Field label="Business GSTIN (optional, shown on invoice)"><Input value={form.business_gstin} onChange={(e) => set("business_gstin", e.target.value)} placeholder="e.g. 27ABCDE1234F1Z5" /></Field>
           <div className="md:col-span-2 flex items-center gap-3">
             <Button type="submit">Save billing settings</Button>
+            {saved && <span className="text-green-600 text-sm">{saved}</span>}
+          </div>
+        </form>
+      </Card>
+
+      {/* Weather station */}
+      <Card className="p-5">
+        <h2 className="font-semibold text-gray-800 mb-2">🌦️ Weather station</h2>
+        <p className="text-gray-500 text-sm mb-3">
+          Connect your own home/field weather station — it posts live readings to the app (shown on the Weather page).
+        </p>
+        <form onSubmit={save} className="space-y-4">
+          <Field label="Station name (shown on the Weather page)">
+            <Input value={form.weather_station_name} onChange={(e) => set("weather_station_name", e.target.value)} placeholder="e.g. My farm station" />
+          </Field>
+          <Field label="Station API key (use in the x-api-key header)">
+            <Input value={form.weather_station_key} onChange={(e) => set("weather_station_key", e.target.value)} />
+          </Field>
+          <div className="text-sm space-y-2">
+            <div>
+              <div className="text-xs text-gray-500 mb-0.5">POST endpoint</div>
+              <code className="block bg-gray-100 rounded px-2 py-1 text-xs break-all">{origin}/api/weather/ingest</code>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 mb-0.5">JSON body example</div>
+              <code className="block bg-gray-100 rounded px-2 py-1 text-xs whitespace-pre-wrap break-all">{`{ "temperature": 31.4, "humidity": 62, "rainfall": 0, "wind_speed": 8.5, "pressure": 1006 }`}</code>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button type="submit">Save weather station</Button>
             {saved && <span className="text-green-600 text-sm">{saved}</span>}
           </div>
         </form>

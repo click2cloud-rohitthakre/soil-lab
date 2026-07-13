@@ -84,15 +84,20 @@ const ACTIONS = [
   { href: "/leaf", title: "Crop Disease Scan", sub: "Leaf photo → disease & cure", icon: "🍃", gradient: "linear-gradient(135deg,#256432,#3d9a50)", badge: "AI" },
   { href: "/crops", title: "Crops & Fertilizer", sub: "Reference & dose guide", icon: "🌾", gradient: "linear-gradient(135deg,#b45309,#f59e0b)" },
   { href: "/map", title: "Farm Map", sub: "Samples + India soil groups", icon: "🗺️", gradient: "linear-gradient(135deg,#3730a3,#6366f1)" },
+  { href: "/weather", title: "Weather Station", sub: "Live weather + your station", icon: "🌦️", gradient: "linear-gradient(135deg,#0369a1,#0ea5e9)" },
   { href: "/billing", title: "Billing", sub: "Invoices & revenue", icon: "🧾", gradient: "linear-gradient(135deg,#6d28d9,#a855f7)" },
   { href: "/insights", title: "Insights", sub: "Analytics & soil intelligence", icon: "📊", gradient: "linear-gradient(135deg,#0f2d1c,#123a6b)" },
 ];
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    fetch("/api/stats").then((r) => r.json()).then(setStats).catch(() => setStats({ clients: 0, samples: 0, pending: 0, completed: 0, recent: [] }));
+    const load = () => fetch("/api/stats").then((r) => r.json()).then(setStats).catch(() => setStats({ clients: 0, samples: 0, pending: 0, completed: 0, recent: [] }));
+    load();
+    const id = setInterval(() => { load(); setTick((t) => t + 1); }, 30000); // live refresh
+    return () => clearInterval(id);
   }, []);
 
   return (
@@ -119,6 +124,13 @@ export default function Dashboard() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Live status */}
+      <div className="flex items-center gap-2 text-xs text-gray-500">
+        <span className="w-2 h-2 rounded-full bg-leaf-500 animate-pulse" />
+        <span className="font-semibold text-leaf-700">Live</span>
+        <span>· auto-refreshing every 30s{tick > 0 ? ` · synced ${tick}×` : ""}</span>
       </div>
 
       {/* Slim KPI strip */}

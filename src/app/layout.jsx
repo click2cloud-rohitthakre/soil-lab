@@ -2,6 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 import NavBar from "@/components/NavBar";
 import LogoutButton from "@/components/LogoutButton";
+import LiveClock from "@/components/LiveClock";
 import AgriBot from "@/components/AgriBot";
 import IntroSplash from "@/components/IntroSplash";
 import Footer from "@/components/Footer";
@@ -52,7 +53,8 @@ export default function RootLayout({ children }) {
                 </span>
               </Link>
               <NavBar />
-              <div className="ml-auto shrink-0">
+              <div className="ml-auto shrink-0 flex items-center gap-4">
+                <LiveClock />
                 <LogoutButton />
               </div>
             </div>

@@ -120,6 +120,16 @@ CREATE TABLE IF NOT EXISTS feedback (
   username    TEXT,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS weather_readings (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  temperature  REAL,
+  humidity     REAL,
+  rainfall     REAL,
+  wind_speed   REAL,
+  pressure     REAL,
+  source       TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 async function initDb() {
@@ -141,6 +151,9 @@ async function initDb() {
     gst_pct: "0",
     invoice_prefix: "INV",
     business_gstin: "",
+    // Personal weather-station integration
+    weather_station_key: "wx-" + crypto.randomBytes(8).toString("hex"),
+    weather_station_name: "",
   };
   for (const [k, v] of Object.entries(defaults)) {
     await client.execute({
