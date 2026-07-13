@@ -16,16 +16,24 @@ function wcode(c) {
   return { e: "🌡️", t: "" };
 }
 
-const DEFAULT = { lat: 21.15, lng: 79.09, name: "Nagpur region" };
 const GRAD = "linear-gradient(120deg,#1e4fa3,#0e7490)";
+const LS_KEY = "agri_wx_loc";
 
 export default function WeatherCard() {
   const [phase, setPhase] = useState("init"); // init | ask | loading | ready | denied
   const [wx, setWx] = useState(null);
   const [place, setPlace] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState([]);
 
-  // On load, only auto-fetch if location permission was already granted; else ask.
   useEffect(() => {
+    // 1) A manually chosen location wins (and is remembered).
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (saved && saved.lat) { fetchWx(saved.lat, saved.lng, saved.name, true); return; }
+    } catch {}
+    // 2) Else offer/auto-use device location.
     if (typeof navigator === "undefined" || !navigator.geolocation) { setPhase("ask"); return; }
     if (navigator.permissions?.query) {
       navigator.permissions.query({ name: "geolocation" })
@@ -35,25 +43,24 @@ export default function WeatherCard() {
     // eslint-disable-next-line
   }, []);
 
-  async function fetchWx(lat, lng, fallbackName) {
+  async function fetchWx(lat, lng, name, forceName = false) {
     setPhase("loading");
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto`;
       const d = await (await fetch(url)).json();
       setWx(d);
-      // area / nearest-station name via reverse geocoding
-      let name = fallbackName || "Your location";
-      try {
-        const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=12`)).json();
-        const a = g.address || {};
-        const parts = [a.city || a.town || a.village || a.county, a.state, a.country].filter(Boolean);
-        if (parts.length) name = parts.slice(0, 2).join(", ");
-      } catch { /* keep fallback */ }
-      setPlace(name);
+      let label = name || "Your location";
+      if (!forceName) {
+        try {
+          const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=12`)).json();
+          const a = g.address || {};
+          const parts = [a.city || a.town || a.village || a.suburb || a.county, a.state].filter(Boolean);
+          if (parts.length) label = parts.slice(0, 2).join(", ");
+        } catch {}
+      }
+      setPlace(label);
       setPhase("ready");
-    } catch {
-      setPhase("denied");
-    }
+    } catch { setPhase("denied"); }
   }
 
   function locate() {
@@ -65,34 +72,75 @@ export default function WeatherCard() {
     );
   }
 
-  // ---- Permission ask card ----
+  async function runSearch(text) {
+    setQ(text);
+    if (text.trim().length < 2) { setResults([]); return; }
+    try {
+      const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=6&language=en`)).json();
+      setResults(r.results || []);
+    } catch { setResults([]); }
+  }
+
+  function choose(r) {
+    const name = [r.name, r.admin1, r.country_code].filter(Boolean).slice(0, 2).join(", ");
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ lat: r.latitude, lng: r.longitude, name })); } catch {}
+    setShowSearch(false); setResults([]); setQ("");
+    fetchWx(r.latitude, r.longitude, name, true);
+  }
+
+  const SearchBox = () => (
+    <div className="mt-3 bg-white/95 rounded-lg p-2 text-gray-800">
+      <input
+        autoFocus value={q} onChange={(e) => runSearch(e.target.value)}
+        placeholder="Search your city / town…"
+        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      {results.length > 0 && (
+        <div className="mt-1 max-h-48 overflow-auto divide-y">
+          {results.map((r) => (
+            <button key={r.id} onClick={() => choose(r)} className="w-full text-left px-2 py-1.5 text-sm hover:bg-blue-50 rounded">
+              <span className="font-medium">{r.name}</span>
+              <span className="text-gray-500 text-xs"> · {[r.admin1, r.country].filter(Boolean).join(", ")}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // ---- Ask permission ----
   if (phase === "ask") {
     return (
-      <div className="rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3" style={{ background: GRAD }}>
-        <div>
-          <h2 className="font-bold flex items-center gap-2">🌦️ Local weather &amp; field advice</h2>
-          <p className="text-white/85 text-sm mt-1">Allow location to see your area's live weather (nearest station) and sowing/spray advice.</p>
+      <div className="rounded-2xl p-5 text-white shadow-lg" style={{ background: GRAD }}>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold flex items-center gap-2">🌦️ Local weather &amp; field advice</h2>
+            <p className="text-white/85 text-sm mt-1">Allow location or search your city to see live weather &amp; advice.</p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <button onClick={locate} className="bg-white text-blue-700 font-semibold px-4 py-2 rounded-lg shadow hover:bg-blue-50">📍 Use my location</button>
+            <button onClick={() => setShowSearch((s) => !s)} className="bg-white/20 text-white font-semibold px-3 py-2 rounded-lg">🔍 Search city</button>
+          </div>
         </div>
-        <button onClick={locate} className="shrink-0 bg-white text-blue-700 font-semibold px-4 py-2 rounded-lg shadow hover:bg-blue-50">
-          📍 Allow location
-        </button>
+        {showSearch && <SearchBox />}
       </div>
     );
   }
 
   if (phase === "init" || phase === "loading") {
-    return <div className="rounded-2xl p-5 text-white shadow-lg" style={{ background: GRAD }}><div className="text-sm text-white/85">📍 Getting your area's weather…</div></div>;
+    return <div className="rounded-2xl p-5 text-white shadow-lg" style={{ background: GRAD }}><div className="text-sm text-white/85">📍 Getting weather…</div></div>;
   }
 
   if (phase === "denied") {
     return (
       <div className="rounded-2xl p-5 text-white shadow-lg" style={{ background: GRAD }}>
         <h2 className="font-bold flex items-center gap-2">🌦️ Local weather</h2>
-        <p className="text-white/85 text-sm mt-1">Location is blocked. Enable it in your browser to see your area's weather, or view the regional forecast.</p>
+        <p className="text-white/85 text-sm mt-1">Couldn't get your location. Search your city instead:</p>
         <div className="flex gap-2 mt-3">
           <button onClick={locate} className="bg-white text-blue-700 font-semibold px-3 py-1.5 rounded-lg text-sm">📍 Try again</button>
-          <button onClick={() => fetchWx(DEFAULT.lat, DEFAULT.lng, DEFAULT.name)} className="bg-white/20 text-white font-semibold px-3 py-1.5 rounded-lg text-sm">Show regional weather</button>
+          <button onClick={() => setShowSearch(true)} className="bg-white/20 text-white font-semibold px-3 py-1.5 rounded-lg text-sm">🔍 Search city</button>
         </div>
+        {showSearch && <SearchBox />}
       </div>
     );
   }
@@ -127,9 +175,10 @@ export default function WeatherCard() {
         </div>
         <div className="text-right">
           <div className="text-sm font-semibold">📍 {place}</div>
-          <div className="text-[11px] text-white/70">Nearest weather-station data · Open-Meteo</div>
+          <button onClick={() => setShowSearch((s) => !s)} className="text-[11px] text-white/80 underline hover:text-white">Change location</button>
         </div>
       </div>
+      {showSearch && <SearchBox />}
 
       <div className="grid grid-cols-5 gap-2 mt-4">
         {days.map((d, i) => (
