@@ -79,16 +79,16 @@ function ActionTile({ href, title, sub, icon, gradient, badge }) {
 }
 
 const ACTIONS = [
-  { href: "/samples?new=1", title: "New Soil Lab Test", sub: "Register a sample & enter results", icon: "🧪", gradient: "linear-gradient(135deg,#1e4fa3,#3f7de0)", badge: "LAB" },
-  { href: "/soil-scan", title: "Soil Scan", sub: "Photo → soil colour & type", icon: "🟤", gradient: "linear-gradient(135deg,#7c4a1e,#b5761f)", badge: "AI" },
-  { href: "/pesticide", title: "Pesticide Scan", sub: "Bottle label → full product info", icon: "🧴", gradient: "linear-gradient(135deg,#0f766e,#0e7490)", badge: "AI" },
-  { href: "/leaf", title: "Crop Disease Scan", sub: "Leaf photo → disease & cure", icon: "🍃", gradient: "linear-gradient(135deg,#256432,#3d9a50)", badge: "AI" },
-  { href: "/crops", title: "Crops & Fertilizer", sub: "Reference & dose guide", icon: "🌾", gradient: "linear-gradient(135deg,#b45309,#f59e0b)" },
-  { href: "/map", title: "Farm Map", sub: "Samples + India soil groups", icon: "🗺️", gradient: "linear-gradient(135deg,#3730a3,#6366f1)" },
-  { href: "/weather", title: "Weather Station", sub: "Live weather + your station", icon: "🌦️", gradient: "linear-gradient(135deg,#0369a1,#0ea5e9)" },
-  { href: "/water", title: "Water Testing", sub: "Live pH, EC, ORP, DO…", icon: "💧", gradient: "linear-gradient(135deg,#0e7490,#22d3ee)" },
-  { href: "/billing", title: "Billing", sub: "Invoices & revenue", icon: "🧾", gradient: "linear-gradient(135deg,#6d28d9,#a855f7)" },
-  { href: "/insights", title: "Insights", sub: "Analytics & soil intelligence", icon: "📊", gradient: "linear-gradient(135deg,#0f2d1c,#123a6b)" },
+  { href: "/samples?new=1", tk: "newtest_t", sk: "newtest_s", icon: "🧪", gradient: "linear-gradient(135deg,#1e4fa3,#3f7de0)", badge: "LAB" },
+  { href: "/soil-scan", tk: "soilScan", sk: "soilscan_s", icon: "🟤", gradient: "linear-gradient(135deg,#7c4a1e,#b5761f)", badge: "AI" },
+  { href: "/pesticide", tk: "pesticide", sk: "pesticide_s", icon: "🧴", gradient: "linear-gradient(135deg,#0f766e,#0e7490)", badge: "AI" },
+  { href: "/leaf", tk: "cropDisease", sk: "disease_s", icon: "🍃", gradient: "linear-gradient(135deg,#256432,#3d9a50)", badge: "AI" },
+  { href: "/crops", tk: "crops_t", sk: "crops_s", icon: "🌾", gradient: "linear-gradient(135deg,#b45309,#f59e0b)" },
+  { href: "/map", tk: "map_t", sk: "map_s", icon: "🗺️", gradient: "linear-gradient(135deg,#3730a3,#6366f1)" },
+  { href: "/weather", tk: "weather_t", sk: "weather_s", icon: "🌦️", gradient: "linear-gradient(135deg,#0369a1,#0ea5e9)" },
+  { href: "/water", tk: "water_t", sk: "water_s", icon: "💧", gradient: "linear-gradient(135deg,#0e7490,#22d3ee)" },
+  { href: "/billing", tk: "billing_t", sk: "billing_s", icon: "🧾", gradient: "linear-gradient(135deg,#6d28d9,#a855f7)" },
+  { href: "/insights", tk: "insights_t", sk: "insights_s", icon: "📊", gradient: "linear-gradient(135deg,#0f2d1c,#123a6b)" },
 ];
 
 export default function Dashboard() {
@@ -152,7 +152,7 @@ export default function Dashboard() {
           <span className="text-xs text-gray-400">{t("tapTile")}</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {ACTIONS.map((a) => <ActionTile key={a.href} {...a} />)}
+          {ACTIONS.map((a) => <ActionTile key={a.href} {...a} title={t(a.tk)} sub={t(a.sk)} />)}
         </div>
       </div>
 
@@ -160,9 +160,9 @@ export default function Dashboard() {
       <div>
         <h2 className="text-lg font-bold text-gray-800 mb-3">🧰 {t("moreTools")}</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <MiniTile href="/clients" title="Clients" sub="Farmers & organisations" icon="👨‍🌾" color="#256432" />
-          <MiniTile href="/guide" title="Soil Guide" sub="How to read a report" icon="📖" color="#0e7490" />
-          <MiniTile href="/settings" title="Settings" sub="Lab, AI keys & billing" icon="⚙️" color="#475569" />
+          <MiniTile href="/clients" title={t("clients")} sub={t("mt_clients_s")} icon="👨‍🌾" color="#256432" />
+          <MiniTile href="/guide" title={t("guide")} sub={t("mt_guide_s")} icon="📖" color="#0e7490" />
+          <MiniTile href="/settings" title={t("settings")} sub={t("mt_settings_s")} icon="⚙️" color="#475569" />
         </div>
       </div>
 
@@ -175,9 +175,9 @@ export default function Dashboard() {
           <h2 className="text-lg font-bold flex items-center gap-2">✨ {t("smartFeatures")}</h2>
           <p className="text-white/70 text-xs mt-0.5">{t("smartSub")}</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-            <Feature icon="📸" title="AI photo scans" text="Soil, crop-disease & pesticide labels — instant answers from a photo." href="/pesticide" />
-            <Feature icon="🔊" title="Voice, Hindi & Marathi" text="Reports & AI answers you can read or listen to in your language." href="/leaf" />
-            <Feature icon="🗺️" title="India soil map" text="See regional soil groups & map every sample by location." href="/map" />
+            <Feature icon="📸" title={t("sf1_t")} text={t("sf1_d")} href="/pesticide" />
+            <Feature icon="🔊" title={t("sf2_t")} text={t("sf2_d")} href="/leaf" />
+            <Feature icon="🗺️" title={t("sf3_t")} text={t("sf3_d")} href="/map" />
           </div>
         </div>
       </div>
