@@ -6,6 +6,7 @@ import { Card } from "@/components/ui";
 import HeroScene from "@/components/HeroScene";
 import WeatherCard from "@/components/WeatherCard";
 import { AnimatedNumber } from "@/components/charts";
+import { useLang } from "@/lib/i18n";
 
 // Chooses the hero visual: a background video (/hero.mp4) if present,
 // else a machine photo (/machine.jpg|png), else the drawn illustration.
@@ -91,6 +92,7 @@ const ACTIONS = [
 ];
 
 export default function Dashboard() {
+  const { t } = useLang();
   const [stats, setStats] = useState(null);
   const [tick, setTick] = useState(0);
 
@@ -110,18 +112,16 @@ export default function Dashboard() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(8,22,13,0.92) 0%, rgba(8,22,13,0.7) 42%, rgba(8,22,13,0.25) 72%, rgba(8,22,13,0.05) 100%)" }} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(8,22,13,0.5) 0%, transparent 40%)" }} />
         <div className="relative h-full flex flex-col justify-center px-7 md:px-10 max-w-xl text-white" style={{ textShadow: "0 1px 10px rgba(0,0,0,0.55)" }}>
-          <p className="text-accent-400 font-semibold tracking-[0.2em] text-xs">👋 WELCOME TO AGRIPILOT.AI</p>
-          <h1 className="text-3xl md:text-4xl font-extrabold mt-2 leading-tight">AI-Based Soil Testing Lab</h1>
-          <p className="text-white/90 mt-3 text-sm md:text-base max-w-md">
-            Test soil, scan crops &amp; products, and get a soil health report with fertilizer advice.
-          </p>
+          <p className="text-accent-400 font-semibold tracking-[0.2em] text-xs">👋 {t("welcome")}</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold mt-2 leading-tight">{t("heroTitle")}</h1>
+          <p className="text-white/90 mt-3 text-sm md:text-base max-w-md">{t("heroSub")}</p>
           <p className="mt-3 text-white/85 text-sm">
-            with the support of <span className="font-semibold text-white">Click2Cloud</span> and{" "}
+            {t("supportedBy")} <span className="font-semibold text-white">Click2Cloud</span> &amp;{" "}
             <span className="font-semibold text-white">Microsoft Research</span>
           </p>
           <div className="mt-5">
             <Link href="/samples?new=1" className="inline-flex items-center gap-2 bg-accent-500 hover:bg-accent-600 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg">
-              🧪 Get your soil test in 48 hrs
+              🧪 {t("cta48")}
             </Link>
           </div>
         </div>
@@ -130,16 +130,16 @@ export default function Dashboard() {
       {/* Live status */}
       <div className="flex items-center gap-2 text-xs text-gray-500">
         <span className="w-2 h-2 rounded-full bg-leaf-500 animate-pulse" />
-        <span className="font-semibold text-leaf-700">Live</span>
-        <span>· auto-refreshing every 30s{tick > 0 ? ` · synced ${tick}×` : ""}</span>
+        <span className="font-semibold text-leaf-700">{t("live")}</span>
+        <span>· {t("autoRefresh")}{tick > 0 ? ` · ${tick}×` : ""}</span>
       </div>
 
       {/* Slim KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Stat label="Clients" value={stats?.clients ?? 0} ready={!!stats} href="/clients" accent="text-soil-700" icon="👨‍🌾" />
-        <Stat label="Total Samples" value={stats?.samples ?? 0} ready={!!stats} href="/samples" accent="text-gray-800" icon="🧪" />
-        <Stat label="Pending" value={stats?.pending ?? 0} ready={!!stats} href="/samples?status=received" accent="text-amber-600" icon="⏳" />
-        <Stat label="Completed" value={stats?.completed ?? 0} ready={!!stats} href="/samples?status=completed" accent="text-leaf-600" icon="✅" />
+        <Stat label={t("kpiClients")} value={stats?.clients ?? 0} ready={!!stats} href="/clients" accent="text-soil-700" icon="👨‍🌾" />
+        <Stat label={t("kpiSamples")} value={stats?.samples ?? 0} ready={!!stats} href="/samples" accent="text-gray-800" icon="🧪" />
+        <Stat label={t("kpiPending")} value={stats?.pending ?? 0} ready={!!stats} href="/samples?status=received" accent="text-amber-600" icon="⏳" />
+        <Stat label={t("kpiCompleted")} value={stats?.completed ?? 0} ready={!!stats} href="/samples?status=completed" accent="text-leaf-600" icon="✅" />
       </div>
 
       {/* Weather + field advice */}
@@ -148,8 +148,8 @@ export default function Dashboard() {
       {/* Quick actions — the heart of the dashboard */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-bold text-gray-800">⚡ Quick actions</h2>
-          <span className="text-xs text-gray-400">Tap a tile to start</span>
+          <h2 className="text-lg font-bold text-gray-800">⚡ {t("quickActions")}</h2>
+          <span className="text-xs text-gray-400">{t("tapTile")}</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {ACTIONS.map((a) => <ActionTile key={a.href} {...a} />)}
@@ -158,7 +158,7 @@ export default function Dashboard() {
 
       {/* More tools */}
       <div>
-        <h2 className="text-lg font-bold text-gray-800 mb-3">🧰 More tools</h2>
+        <h2 className="text-lg font-bold text-gray-800 mb-3">🧰 {t("moreTools")}</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <MiniTile href="/clients" title="Clients" sub="Farmers & organisations" icon="👨‍🌾" color="#256432" />
           <MiniTile href="/guide" title="Soil Guide" sub="How to read a report" icon="📖" color="#0e7490" />
@@ -172,8 +172,8 @@ export default function Dashboard() {
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: "radial-gradient(circle at 15% 20%, #fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
         <div className="relative">
-          <h2 className="text-lg font-bold flex items-center gap-2">✨ Smart features</h2>
-          <p className="text-white/70 text-xs mt-0.5">What makes AgriPilot.ai different</p>
+          <h2 className="text-lg font-bold flex items-center gap-2">✨ {t("smartFeatures")}</h2>
+          <p className="text-white/70 text-xs mt-0.5">{t("smartSub")}</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
             <Feature icon="📸" title="AI photo scans" text="Soil, crop-disease & pesticide labels — instant answers from a photo." href="/pesticide" />
             <Feature icon="🔊" title="Voice, Hindi & Marathi" text="Reports & AI answers you can read or listen to in your language." href="/leaf" />

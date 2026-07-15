@@ -9,6 +9,7 @@ import LogoutButton from "@/components/LogoutButton";
 import LiveClock from "@/components/LiveClock";
 import AgriBot from "@/components/AgriBot";
 import IntroSplash from "@/components/IntroSplash";
+import Onboarding from "@/components/Onboarding";
 import Footer from "@/components/Footer";
 
 export const metadata = {
@@ -70,6 +71,7 @@ export default function RootLayout({ children }) {
         </div>
         <AgriBot />
         <IntroSplash />
+        <Onboarding />
       </body>
     </html>
   );
